@@ -1,0 +1,2219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F5F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SAKElog" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="日本酒のラベルを撮影して、銘柄・蔵元・味わい・限定ボトルを手軽に記録するスマホ専用PWA「SAKElog｜一期一会の酒録帳」" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <title>SAKElog｜一期一会の酒録帳</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            washi: {
+              bg: '#F7F5F0',
+              card: '#FFFFFF',
+              subtle: '#EFECE4',
+              border: '#E4DFD5',
+              ink: '#1C1B18',
+              stone: '#6E6A63',
+            },
+            sumi: {
+              bg: '#121214',
+              card: '#1B1B1F',
+              subtle: '#25252B',
+              border: '#2F2F37',
+              ink: '#F4F1EA',
+              stone: '#9C968B',
+            },
+            shu: {
+              DEFAULT: '#B83B2B',
+              light: '#F9ECEA',
+              dark: '#3A1E1B',
+            },
+            ai: {
+              DEFAULT: '#263B5E',
+              light: '#EBF0F7',
+              dark: '#1C283D',
+            },
+            kin: {
+              DEFAULT: '#9E7B2F',
+              bright: '#D4AF37',
+            }
+          },
+          fontFamily: {
+            mincho: ['"Shippori Mincho"', '"Zen Old Mincho"', 'serif'],
+            oldmincho: ['"Zen Old Mincho"', '"Shippori Mincho"', 'serif'],
+            sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Zen Kaku Gothic New', sans-serif;
+      overscroll-behavior-y: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .washi-surface {
+      background-color: #F7F5F0;
+      background-image:
+        radial-gradient(rgba(158, 123, 47, 0.045) 1px, transparent 0),
+        radial-gradient(rgba(28, 27, 24, 0.025) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    .dark .washi-surface {
+      background-color: #121214;
+      background-image: radial-gradient(rgba(212, 175, 55, 0.04) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashPulse {
+      0% { opacity: 0; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    .splash-emblem-enter {
+      animation: splashPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#EAE6DD] dark:bg-[#09090B] text-washi-ink dark:text-sumi-ink min-h-screen flex justify-center">
+
+  <!-- スマホ専用アプリシェル -->
+  <div class="w-full max-w-[430px] min-h-screen washi-surface relative flex flex-col border-x border-washi-border dark:border-sumi-border shadow-xl overflow-x-hidden">
+
+    <!-- 起動画面（スプラッシュスクリーン：オフホワイト×白×黒の日本酒ボトル＆杉玉） -->
+    <div
+      id="splash-screen"
+      onclick="hideSplashScreen()"
+      class="fixed inset-0 z-[100] flex justify-center items-center bg-[#F7F5F0] transition-opacity duration-700 cursor-pointer"
+      aria-label="SAKElog 起動画面"
+    >
+      <div class="w-full max-w-[430px] h-full bg-[#F7F5F0] flex flex-col items-center justify-between py-16 px-8 relative border-x border-[#E4DFD5]">
+        <div class="w-full flex flex-col items-center">
+          <div class="w-8 h-[1px] bg-[#1C1B18]/30"></div>
+        </div>
+
+        <div class="flex flex-col items-center splash-emblem-enter">
+          <div class="w-44 h-44 rounded-full bg-[#FFFFFF] border border-[#1C1B18]/15 shadow-xs flex items-center justify-center relative">
+            <div class="w-[162px] h-[162px] rounded-full border border-[#1C1B18]/10 flex items-center justify-center">
+              <svg width="118" height="118" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="60" y1="6" x2="60" y2="21" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M47 23 L60 15 L73 23" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="60" cy="48" r="24" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.2"/>
+                <circle cx="60" cy="48" r="19.5" stroke="#1C1B18" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
+                <circle cx="60" cy="48" r="14.5" stroke="#1C1B18" stroke-width="0.9" stroke-dasharray="2 3"/>
+                <circle cx="60" cy="48" r="9.5" stroke="#1C1B18" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
+                <rect x="36.5" y="45.5" width="47" height="5" fill="#F7F5F0" stroke="#1C1B18" stroke-width="1.4"/>
+                <path
+                  d="M55.5 40 H64.5 V53 C64.5 58 72 61.5 72 68.5 V103 C72 105.5 70 107.5 67.5 107.5 H52.5 C50 107.5 48 105.5 48 103 V68.5 C48 61.5 55.5 58 55.5 53 V40 Z"
+                  fill="#FFFFFF"
+                  stroke="#1C1B18"
+                  stroke-width="2.2"
+                  stroke-linejoin="round"
+                />
+                <rect x="54.5" y="36" width="11" height="4.5" rx="1" fill="#1C1B18"/>
+                <path
+                  d="M56 53.5 C56 58 49.2 61.2 49.2 67.8 H70.8 C70.8 61.2 64 58 64 53.5 Z"
+                  fill="#1C1B18"
+                />
+                <rect x="53.5" y="72.5" width="13" height="26" rx="0.8" fill="#F7F5F0" stroke="#1C1B18" stroke-width="1.3"/>
+                <line x1="60" y1="76.5" x2="60" y2="87.5" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="60" cy="93.5" r="1.8" fill="#1C1B18"/>
+              </svg>
+            </div>
+          </div>
+
+          <h1 class="font-oldmincho text-[34px] font-bold tracking-[0.22em] text-[#1C1B18] mt-8 pl-[0.22em]">
+            SAKElog
+          </h1>
+          <div class="w-10 h-[1px] bg-[#1C1B18]/40 my-3.5"></div>
+          <p class="font-mincho text-xs tracking-[0.32em] text-[#1C1B18]/75 pl-[0.32em]">
+            一期一会の酒録帳
+          </p>
+        </div>
+
+        <div class="flex flex-col items-center gap-2">
+          <p class="font-mincho text-[11px] tracking-[0.2em] text-[#6E6A63]">
+            タップして酒録を開く
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-washi-bg/92 dark:bg-sumi-bg/92 backdrop-blur-md border-b border-washi-border dark:border-sumi-border px-5 pt-4 pb-3.5 transition-colors">
+      <div class="flex items-center justify-between">
+        <button onclick="showSplashScreen()" class="flex items-center gap-3 text-left group" title="起動画面を表示">
+          <div class="w-10 h-10 rounded-full bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center shadow-xs group-active:scale-95 transition">
+            <svg width="24" height="24" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="48" r="24" stroke="currentColor" class="text-washi-ink dark:text-sumi-ink" stroke-width="5"/>
+              <path d="M55.5 40 H64.5 V53 C64.5 58 72 61.5 72 68.5 V103 C72 105.5 70 107.5 67.5 107.5 H52.5 C50 107.5 48 105.5 48 103 V68.5 C48 61.5 55.5 58 55.5 53 V40 Z" fill="currentColor" class="text-washi-bg dark:text-sumi-bg" stroke="currentColor" stroke-width="5"/>
+              <circle cx="60" cy="86" r="4" fill="#B83B2B"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-oldmincho text-[22px] font-bold tracking-[0.12em] text-washi-ink dark:text-sumi-ink leading-none">
+                SAKElog
+              </span>
+              <span class="px-1.5 py-0.5 text-[10px] font-mincho font-bold bg-shu text-white rounded-xs tracking-widest">
+                酒録
+              </span>
+            </div>
+            <p class="text-[11px] font-mincho text-washi-stone dark:text-sumi-stone tracking-[0.16em] mt-1">
+              一期一会の味わい帖
+            </p>
+          </div>
+        </button>
+
+        <!-- 右側アクション群 -->
+        <div class="flex items-center gap-2">
+          <button
+            onclick="toggleThemeMode()"
+            id="theme-toggle-btn"
+            class="w-11 h-11 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center text-washi-ink dark:text-sumi-ink hover:border-kin active:scale-95 transition"
+            title="白モード / 黒モード切替"
+          >
+            <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+          </button>
+
+          <button
+            onclick="openSettingsModal()"
+            class="h-11 px-3 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center gap-2 hover:border-kin active:scale-95 transition"
+            aria-label="保存フォルダとAI設定"
+          >
+            <span id="header-ai-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span id="header-ai-label" class="text-xs font-medium text-washi-ink dark:text-sumi-ink max-w-[82px] truncate">
+              AI未設定
+            </span>
+            <i data-lucide="settings-2" class="w-4 h-4 text-washi-stone dark:text-sumi-stone"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 検索バー -->
+      <div class="mt-4 relative">
+        <i data-lucide="search" class="w-4 h-4 text-washi-stone dark:text-sumi-stone absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input
+          type="text"
+          id="search-input"
+          oninput="handleFilterChange()"
+          placeholder="銘柄・蔵元・味わいメモで探す"
+          class="w-full h-12 pl-11 pr-10 bg-washi-card dark:bg-sumi-card text-washi-ink dark:text-sumi-ink placeholder-washi-stone/70 dark:placeholder-sumi-stone text-sm rounded-2xl border border-washi-border dark:border-sumi-border focus:border-ai dark:focus:border-kin-bright focus:outline-none transition"
+        />
+        <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-2.5 text-washi-stone hover:text-washi-ink">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- ソート＆限定絞り込み -->
+      <div class="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <button
+          id="filter-limited-btn"
+          onclick="toggleLimitedFilter()"
+          class="shrink-0 h-10 px-3.5 rounded-xl text-xs font-medium border transition flex items-center gap-1.5 bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
+        >
+          <span class="w-2 h-2 rounded-full bg-shu"></span>
+          <span>限定ボトルのみ</span>
+        </button>
+
+        <div class="h-4 w-[1px] bg-washi-border dark:bg-sumi-border shrink-0 mx-0.5"></div>
+
+        <button
+          onclick="setSortMode('date')"
+          id="sort-date-btn"
+          class="shrink-0 h-10 px-3.5 rounded-xl text-xs font-bold border transition bg-ai text-white border-ai dark:bg-kin-bright/20 dark:text-kin-bright dark:border-kin-bright"
+        >
+          日付順
+        </button>
+        <button
+          onclick="setSortMode('brand')"
+          id="sort-brand-btn"
+          class="shrink-0 h-10 px-3.5 rounded-xl text-xs font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
+        >
+          銘柄順（あいうえお）
+        </button>
+        <button
+          onclick="setSortMode('rating')"
+          id="sort-rating-btn"
+          class="shrink-0 h-10 px-3.5 rounded-xl text-xs font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
+        >
+          評価順
+        </button>
+      </div>
+    </header>
+
+    <!-- 件数サマリー -->
+    <div class="px-5 pt-4 pb-2 flex items-center justify-between text-xs text-washi-stone dark:text-sumi-stone">
+      <div class="flex items-center gap-4 font-mincho">
+        <span>記録 <strong id="total-count" class="text-base text-washi-ink dark:text-sumi-ink font-bold">0</strong> 献</span>
+        <span class="text-washi-border dark:text-sumi-border">|</span>
+        <span>銘柄 <strong id="unique-brand-count" class="text-base text-ai dark:text-kin-bright font-bold">0</strong> 種</span>
+      </div>
+      <span id="sort-indicator-label" class="text-[11px] tracking-wide">新しい順</span>
+    </div>
+
+    <!-- メイン酒ログ一覧 -->
+    <main id="log-list-container" class="flex-1 px-5 pt-2 pb-32 space-y-4"></main>
+
+    <!-- 下部親指ゾーン固定ボタン -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 px-5 pb-5 pt-4 bg-gradient-to-t from-washi-bg via-washi-bg/95 to-transparent dark:from-sumi-bg dark:via-sumi-bg/95 pointer-events-none">
+      <div class="pointer-events-auto flex items-center gap-2.5">
+        <button
+          type="button"
+          onclick="openCameraCaptureFlow(true)"
+          class="flex-1 h-14 rounded-2xl bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg font-bold text-base flex items-center justify-center gap-2.5 shadow-lg active:scale-[0.98] transition"
+        >
+          <i data-lucide="camera" class="w-5 h-5 stroke-[2.2]"></i>
+          <span class="font-mincho tracking-wider">カメラで撮影して記録</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openRecordModal()"
+          class="w-14 h-14 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink flex items-center justify-center shadow-md active:scale-95 transition"
+          title="写真選択または手入力で追加"
+        >
+          <i data-lucide="plus" class="w-6 h-6"></i>
+        </button>
+      </div>
+      <input
+        type="file"
+        id="native-camera-fallback-input"
+        accept="image/*"
+        capture="environment"
+        class="hidden"
+        onchange="handleNativeCameraFallback(event)"
+      />
+    </div>
+
+    <!-- モーダル0: アプリ内ライブカメラ撮影ファインダー -->
+    <div id="live-camera-modal" class="fixed inset-0 z-[70] hidden bg-black flex flex-col justify-between items-center">
+      <div class="w-full max-w-[430px] h-full flex flex-col justify-between bg-black relative">
+        <div class="z-10 px-5 pt-5 pb-3 flex items-center justify-between text-white bg-gradient-to-b from-black/70 to-transparent">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-shu animate-pulse"></span>
+            <span class="font-mincho text-sm tracking-wider">ラベル撮影カメラ</span>
+          </div>
+          <button type="button" onclick="closeLiveCameraModal()" class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-white">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="relative flex-1 flex items-center justify-center overflow-hidden bg-zinc-950">
+          <video id="live-camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <div class="absolute inset-0 pointer-events-none flex items-center justify-center p-10">
+            <div class="w-64 h-80 relative">
+              <div class="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-white/90"></div>
+              <div class="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-white/90"></div>
+              <div class="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-white/90"></div>
+              <div class="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-white/90"></div>
+              <p class="absolute -bottom-8 left-0 right-0 text-center text-[11px] text-white/80 font-mincho tracking-wider">
+                枠内に日本酒のラベルを合わせてください
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="z-10 px-6 py-6 bg-black/90 flex items-center justify-between">
+          <button
+            type="button"
+            onclick="triggerNativeCameraInput()"
+            class="px-3.5 py-2.5 rounded-xl bg-white/15 text-white text-xs font-medium flex items-center gap-1.5"
+          >
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <span>アルバム</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="captureFromLiveVideo()"
+            class="w-18 h-18 p-1.5 rounded-full border-2 border-white flex items-center justify-center active:scale-90 transition"
+            aria-label="シャッターを切る"
+          >
+            <div class="w-14 h-14 rounded-full bg-white"></div>
+          </button>
+
+          <div class="w-16"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- モーダル1: 新規記録 / 編集 -->
+    <div id="record-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
+      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
+        <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
+          <h2 id="record-modal-title" class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2.5">
+            <span class="w-1 h-5 bg-shu rounded-full"></span>
+            一献を記録する
+          </h2>
+          <button onclick="closeRecordModal()" class="w-10 h-10 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-stone dark:text-sumi-stone hover:text-washi-ink">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-6 flex-1">
+          <input type="hidden" id="edit-record-id" value="" />
+
+          <!-- 1. 写真エリア ＆ カメラ起動 -->
+          <div class="space-y-3">
+            <div id="photo-preview-box" class="relative w-full h-52 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex flex-col items-center justify-center overflow-hidden">
+              <img id="record-photo-preview" src="" alt="ラベル写真" class="hidden w-full h-full object-cover" />
+              <div id="photo-placeholder-ui" class="text-center px-6">
+                <div class="w-12 h-12 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center mx-auto mb-2.5">
+                  <i data-lucide="camera" class="w-6 h-6 text-ai dark:text-kin-bright"></i>
+                </div>
+                <p class="font-mincho text-sm font-bold text-washi-ink dark:text-sumi-ink">ラベルや酒器を撮影</p>
+                <p class="text-xs text-washi-stone dark:text-sumi-stone mt-1">撮影後、AIとネット検索で銘柄や特徴を読み取ります</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onclick="openCameraCaptureFlow(false)"
+                class="h-12 bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg rounded-xl flex items-center justify-center gap-2 text-sm font-bold active:scale-98 transition shadow-xs"
+              >
+                <i data-lucide="camera" class="w-4 h-4"></i>
+                <span>カメラで撮影</span>
+              </button>
+
+              <label class="h-12 bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink rounded-xl flex items-center justify-center gap-2 text-sm font-medium cursor-pointer active:scale-98 transition">
+                <i data-lucide="image" class="w-4 h-4 text-washi-stone"></i>
+                <span>写真を選ぶ</span>
+                <input type="file" id="modal-gallery-input" accept="image/*" class="hidden" onchange="handlePhotoSelected(event, true)" />
+              </label>
+            </div>
+
+            <!-- AI解析バー（本物のGemini API ＋ Google検索グラウンディング） -->
+            <div class="space-y-2">
+              <button
+                type="button"
+                id="ai-analyze-btn"
+                onclick="runAiLabelAnalysis()"
+                class="w-full h-12 rounded-xl bg-washi-card dark:bg-sumi-card border border-kin/60 dark:border-kin-bright/60 text-kin dark:text-kin-bright font-bold text-xs flex items-center justify-center gap-2 hover:bg-washi-subtle transition"
+              >
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="ai-analyze-btn-text">AIとネット情報で銘柄・特徴を解析</span>
+              </button>
+
+              <div id="ai-status-box" class="hidden p-3 rounded-xl bg-washi-subtle dark:bg-sumi-subtle border border-washi-border dark:border-sumi-border text-xs leading-relaxed">
+                <p id="ai-status-msg" class="text-washi-ink dark:text-sumi-ink font-medium"></p>
+                <div id="ai-key-shortcut" class="hidden mt-2 flex items-center gap-3">
+                  <button type="button" onclick="openSettingsModal()" class="text-ai dark:text-kin-bright font-bold underline">
+                    設定画面でAPIキーを登録する →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. 銘柄・ふりがな・蔵元・日付 -->
+          <div class="bg-washi-card dark:bg-sumi-card p-5 rounded-2xl border border-washi-border dark:border-sumi-border space-y-4">
+            <div>
+              <label class="block text-xs font-mincho font-bold text-washi-stone dark:text-sumi-stone mb-1.5">
+                銘柄名 <span class="text-shu">*</span>
+              </label>
+              <input
+                type="text"
+                id="input-brand"
+                placeholder="例：花泉 本醸造"
+                class="w-full h-12 px-3.5 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl font-mincho text-base font-bold text-washi-ink dark:text-sumi-ink focus:border-ai dark:focus:border-kin-bright focus:outline-none"
+              />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-mincho text-washi-stone dark:text-sumi-stone mb-1.5">ふりがな（ソート用）</label>
+                <input
+                  type="text"
+                  id="input-kana"
+                  placeholder="例：はないずみ"
+                  class="w-full h-11 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-sm text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-mincho text-washi-stone dark:text-sumi-stone mb-1.5">飲んだ日</label>
+                <input
+                  type="date"
+                  id="input-date"
+                  class="w-full h-11 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-sm text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-mincho text-washi-stone dark:text-sumi-stone mb-1.5">蔵元・産地</label>
+                <input
+                  type="text"
+                  id="input-brewery"
+                  placeholder="例：花泉酒造（福島）"
+                  class="w-full h-11 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-sm text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+                />
+              </div>
+              <div>
+                <label class="block text-xs font-mincho text-washi-stone dark:text-sumi-stone mb-1.5">特定名称・製法</label>
+                <input
+                  type="text"
+                  id="input-spec"
+                  placeholder="例：もち米四段仕込み"
+                  class="w-full h-11 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-sm text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 限定ボトルスイッチ ＆ お気に入り星評価 -->
+          <div class="space-y-3">
+            <button
+              type="button"
+              id="limited-toggle-card"
+              onclick="toggleRecordLimited()"
+              class="w-full h-14 px-4 rounded-2xl border border-washi-border dark:border-sumi-border bg-washi-card dark:bg-sumi-card flex items-center justify-between transition"
+            >
+              <div class="flex items-center gap-3">
+                <span id="limited-badge-preview" class="px-2 py-0.5 rounded-xs text-xs font-mincho font-bold bg-washi-subtle dark:bg-sumi-subtle text-washi-stone">限定</span>
+                <div class="text-left">
+                  <p class="text-sm font-bold text-washi-ink dark:text-sumi-ink">限定ボトル・季節限定酒</p>
+                  <p class="text-[11px] text-washi-stone dark:text-sumi-stone">特約店限定・生原酒・ひやおろし等</p>
+                </div>
+              </div>
+              <div id="limited-switch-pill" class="w-12 h-7 rounded-full bg-washi-border dark:bg-sumi-subtle p-1 transition flex items-center">
+                <div id="limited-switch-knob" class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></div>
+              </div>
+            </button>
+
+            <div class="px-4 py-3 rounded-2xl border border-washi-border dark:border-sumi-border bg-washi-card dark:bg-sumi-card flex items-center justify-between">
+              <span class="text-sm font-mincho font-bold text-washi-ink dark:text-sumi-ink">好み度</span>
+              <div class="flex items-center gap-1" id="star-rating-container">
+                <button type="button" onclick="setRating(1)" class="p-1.5 star-btn" data-val="1"><i data-lucide="star" class="w-6 h-6"></i></button>
+                <button type="button" onclick="setRating(2)" class="p-1.5 star-btn" data-val="2"><i data-lucide="star" class="w-6 h-6"></i></button>
+                <button type="button" onclick="setRating(3)" class="p-1.5 star-btn" data-val="3"><i data-lucide="star" class="w-6 h-6"></i></button>
+                <button type="button" onclick="setRating(4)" class="p-1.5 star-btn" data-val="4"><i data-lucide="star" class="w-6 h-6"></i></button>
+                <button type="button" onclick="setRating(5)" class="p-1.5 star-btn" data-val="5"><i data-lucide="star" class="w-6 h-6"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. AIお酒の特徴メモ ＋ ネット検索リンク -->
+          <div class="bg-washi-card dark:bg-sumi-card p-5 rounded-2xl border border-washi-border dark:border-sumi-border">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-mincho font-bold text-kin dark:text-kin-bright flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                お酒の特徴・酒質メモ
+              </label>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="searchSakeOnWebFromInput('google')" class="text-xs text-ai dark:text-kin-bright underline flex items-center gap-1">
+                  <span>Google検索</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </button>
+                <button type="button" onclick="searchSakeOnWebFromInput('saketime')" class="text-xs text-shu underline flex items-center gap-1">
+                  <span>SAKETIME</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </button>
+              </div>
+            </div>
+            <textarea
+              id="input-ai-notes"
+              rows="3"
+              placeholder="AI解析を実行すると、ラベルとネット情報をもとにした酒質の特徴が入力されます（手入力も可）"
+              class="w-full p-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-sm text-washi-ink dark:text-sumi-ink leading-relaxed focus:border-ai focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- 5. 自由メモ ＆ ワンタップ定型タグ -->
+          <div class="bg-washi-card dark:bg-sumi-card p-5 rounded-2xl border border-washi-border dark:border-sumi-border">
+            <label class="block text-xs font-mincho font-bold text-washi-stone dark:text-sumi-stone mb-2">自由メモ（お店・料理・感想）</label>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <button type="button" onclick="appendMemoTag('冷酒でスッキリ')" class="px-3 py-1.5 rounded-lg bg-washi-subtle dark:bg-sumi-subtle text-xs text-washi-ink dark:text-sumi-ink hover:opacity-80">+ 冷酒</button>
+              <button type="button" onclick="appendMemoTag('ぬる燗が最高')" class="px-3 py-1.5 rounded-lg bg-washi-subtle dark:bg-sumi-subtle text-xs text-washi-ink dark:text-sumi-ink hover:opacity-80">+ ぬる燗</button>
+              <button type="button" onclick="appendMemoTag('旨みと甘み◎')" class="px-3 py-1.5 rounded-lg bg-washi-subtle dark:bg-sumi-subtle text-xs text-washi-ink dark:text-sumi-ink hover:opacity-80">+ 旨み・甘み◎</button>
+              <button type="button" onclick="appendMemoTag('食中酒に最適')" class="px-3 py-1.5 rounded-lg bg-washi-subtle dark:bg-sumi-subtle text-xs text-washi-ink dark:text-sumi-ink hover:opacity-80">+ 食中酒◎</button>
+              <button type="button" onclick="appendMemoTag('リピート確定')" class="px-3 py-1.5 rounded-lg bg-shu-light dark:bg-shu-dark text-xs font-bold text-shu">+ リピ確定</button>
+            </div>
+            <textarea
+              id="input-memo"
+              rows="2"
+              placeholder="例：駅前の小料理屋にて。おでんや出汁巻き卵と相性抜群。"
+              class="w-full p-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-sm text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- 3. ホーム画面追加・保存容量 -->
+          <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border space-y-3">
+            <h3 class="text-xs font-mincho font-bold tracking-wider text-washi-stone dark:text-sumi-stone flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              ホーム画面に追加してアプリとして使う
+            </h3>
+            <p id="install-guide-text" class="text-xs text-washi-stone dark:text-sumi-stone leading-relaxed">
+              iPhone：Safariの共有ボタン →「ホーム画面に追加」。Android：Chromeのメニュー →「アプリをインストール」または「ホーム画面に追加」。
+            </p>
+            <button type="button" id="install-app-btn" onclick="promptInstallApp()" class="hidden w-full h-11 rounded-xl bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg text-xs font-bold items-center justify-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>この端末にインストール</span>
+            </button>
+            <p id="storage-usage-text" class="text-[11px] text-washi-stone dark:text-sumi-stone leading-relaxed">保存容量を確認中…</p>
+            <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-10 rounded-xl border border-washi-border dark:border-sumi-border text-xs font-bold text-washi-stone dark:text-sumi-stone">
+              サンプル記録（花泉・ロ万）を削除する
+            </button>
+            <p class="text-[11px] text-washi-stone dark:text-sumi-stone">SAKElog v1.0.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+          </div>
+        </div>
+
+        <div class="p-5 bg-washi-card dark:bg-sumi-card border-t border-washi-border dark:border-sumi-border shrink-0">
+          <button
+            type="button"
+            onclick="saveRecord()"
+            class="w-full h-14 rounded-2xl bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg font-mincho font-bold text-base flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
+          >
+            <i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i>
+            <span>この内容で酒録に保存する</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- モーダル2: 酒ログ詳細ビュー -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
+      <div class="w-full max-w-[430px] max-h-[92vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
+        <div class="relative h-64 bg-washi-subtle dark:bg-sumi-subtle shrink-0">
+          <img id="detail-photo" src="" alt="酒ラベル" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+          <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/90 dark:bg-sumi-card/90 text-washi-ink dark:text-sumi-ink flex items-center justify-center shadow-md">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+          <div id="detail-limited-badge" class="hidden absolute top-4 left-4 px-3 py-1 rounded-xs bg-shu text-white font-mincho text-xs font-bold tracking-widest shadow">
+            限定ボトル
+          </div>
+          <div class="absolute bottom-4 left-6 right-6 text-white">
+            <p id="detail-brewery" class="text-xs text-white/85 font-medium"></p>
+            <h2 id="detail-brand" class="font-mincho text-2xl font-bold leading-snug mt-0.5 tracking-wide"></h2>
+          </div>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-5 flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-washi-border dark:border-sumi-border">
+            <div class="flex items-center gap-2 text-xs text-washi-stone dark:text-sumi-stone">
+              <i data-lucide="calendar" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              <span id="detail-date" class="font-bold text-washi-ink dark:text-sumi-ink"></span>
+              <span id="detail-spec" class="px-2.5 py-0.5 rounded-md bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink"></span>
+            </div>
+            <div id="detail-stars" class="flex items-center gap-0.5 text-kin dark:text-kin-bright"></div>
+          </div>
+
+          <button
+            type="button"
+            onclick="shareRecordToLine(currentDetailId)"
+            class="w-full h-12 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-sm flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] transition"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2C6.48 2 2 5.58 2 10c0 3.95 3.55 7.26 8.35 7.89.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.88-3.46 8.02-5.93C21.37 13.3 22 11.73 22 10c0-4.42-4.48-8-10-8zm-3.85 10.6H6.1c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v3.7h1.55c.28 0 .5.22.5.5s-.22.5-.5.5zm1.73-.5c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm4.32 0c0 .22-.14.41-.35.48-.05.01-.1.02-.15.02-.16 0-.31-.08-.4-.21l-2.16-2.94v2.65c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.22.14-.41.35-.48.21-.07.44.01.56.19l2.15 2.93V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm3.45-2.6c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55c.28 0 .5.22.5.5s-.22.5-.5.5H15.6c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5h2.05c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55z"/>
+            </svg>
+            <span>この酒録をLINEに投稿する</span>
+          </button>
+
+          <div id="detail-history-box" class="hidden bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+            <p class="text-xs font-mincho font-bold text-ai dark:text-kin-bright flex items-center gap-1.5 mb-2">
+              <i data-lucide="history" class="w-3.5 h-3.5"></i>
+              この銘柄の飲酒履歴（計 <span id="detail-brand-count">1</span> 回）
+            </p>
+            <div id="detail-history-dates" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <div class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+            <p class="text-xs font-mincho font-bold text-kin dark:text-kin-bright flex items-center gap-1.5 mb-2">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              お酒の特徴・味わい要約
+            </p>
+            <p id="detail-ai-notes" class="text-sm text-washi-ink dark:text-sumi-ink leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <div class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+            <p class="text-xs font-mincho font-bold text-washi-stone dark:text-sumi-stone mb-1.5">パーソナルメモ</p>
+            <p id="detail-memo" class="text-sm text-washi-ink dark:text-sumi-ink leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <a id="detail-google-link" href="#" target="_blank" rel="noopener noreferrer" class="h-12 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center gap-1.5 text-xs font-bold text-washi-ink dark:text-sumi-ink hover:border-ai transition">
+              <i data-lucide="search" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              <span>Googleで調べる</span>
+            </a>
+            <a id="detail-saketime-link" href="#" target="_blank" rel="noopener noreferrer" class="h-12 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center gap-1.5 text-xs font-bold text-washi-ink dark:text-sumi-ink hover:border-shu transition">
+              <i data-lucide="book-open" class="w-4 h-4 text-shu"></i>
+              <span>SAKETIMEで検索</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="p-5 bg-washi-card dark:bg-sumi-card border-t border-washi-border dark:border-sumi-border flex items-center gap-3 shrink-0">
+          <button onclick="deleteCurrentDetailRecord()" class="h-12 px-4 rounded-xl bg-shu-light dark:bg-shu-dark text-shu text-xs font-bold flex items-center justify-center gap-1.5">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            <span>削除</span>
+          </button>
+          <button onclick="editCurrentDetailRecord()" class="flex-1 h-12 rounded-xl bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold flex items-center justify-center gap-2">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+            <span>この記録を編集</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- モーダル3: AI設定 ＆ 保存フォルダ選択 -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
+      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
+        <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
+          <h2 class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2">
+            <i data-lucide="settings-2" class="w-5 h-5 text-ai dark:text-kin-bright"></i>
+            AI解析・保存フォルダ設定
+          </h2>
+          <button onclick="closeSettingsModal()" class="w-10 h-10 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-stone">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-6 flex-1">
+          <!-- 1. AI解析・インターネット検索設定（最重要） -->
+          <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-kin/50 dark:border-kin-bright/50 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-mincho font-bold text-kin dark:text-kin-bright flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                AIラベル解析・ネット検索設定
+              </h3>
+              <span id="settings-ai-badge" class="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
+                未設定
+              </span>
+            </div>
+
+            <p class="text-xs text-washi-stone dark:text-sumi-stone leading-relaxed">
+              Google AI Studio（無料枠あり）のAPIキーを設定すると、撮影したラベルから<strong>AIが銘柄・蔵元を読み取り、Google検索で最新のお酒の特徴を調べて自動入力</strong>します。
+            </p>
+
+            <div>
+              <label class="block text-[11px] font-bold text-washi-ink dark:text-sumi-ink mb-1">
+                Gemini APIキー（この端末内にのみ保存）
+              </label>
+              <div class="flex gap-2">
+                <input
+                  type="password"
+                  id="custom-api-key-input"
+                  placeholder="AIzaSy..."
+                  class="flex-1 h-11 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-xs text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onclick="saveApiKeyFromInput()"
+                  class="h-11 px-4 rounded-xl bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg text-xs font-bold shrink-0"
+                >
+                  保存
+                </button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1 text-[11px]">
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-ai dark:text-kin-bright underline flex items-center gap-1 font-medium">
+                <span>Google AI Studioで無料キーを取得</span>
+                <i data-lucide="external-link" class="w-3 h-3"></i>
+              </a>
+              <button type="button" onclick="clearApiKey()" class="text-washi-stone hover:text-shu">
+                キーを削除
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. 保存先フォルダの選択 -->
+          <div>
+            <h3 class="text-xs font-mincho font-bold tracking-wider text-washi-stone dark:text-sumi-stone mb-3 flex items-center gap-1.5">
+              <i data-lucide="hard-drive" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              写真・データの保存場所を選択
+            </h3>
+
+            <div class="space-y-3">
+              <div onclick="selectStorageMode('folder')" class="p-4 rounded-2xl border cursor-pointer transition storage-option" data-mode="folder">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-3">
+                    <i data-lucide="folder-open" class="w-5 h-5 text-ai dark:text-kin-bright mt-0.5 shrink-0"></i>
+                    <div>
+                      <p class="text-sm font-bold text-washi-ink dark:text-sumi-ink">指定フォルダへ自動保存</p>
+                      <p class="text-xs text-washi-stone dark:text-sumi-stone mt-0.5">
+                        対応ブラウザ（PC/Android Chrome等）では指定フォルダへ自動保存。iPhoneでは下の「書き出し」からiCloud Drive等へ保存
+                      </p>
+                    </div>
+                  </div>
+                  <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center radio-dot shrink-0 mt-0.5"></div>
+                </div>
+
+                <div class="mt-3 pt-3 border-t border-washi-border dark:border-sumi-border space-y-2.5" onclick="event.stopPropagation()">
+                  <div class="flex items-center justify-between bg-washi-bg dark:bg-sumi-bg px-3 py-2.5 rounded-xl border border-washi-border dark:border-sumi-border">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="folder" class="w-4 h-4 text-kin shrink-0"></i>
+                      <span id="selected-folder-label" class="text-xs font-bold text-washi-ink dark:text-sumi-ink truncate">
+                        未選択
+                      </span>
+                    </div>
+                    <span id="folder-sync-badge" class="text-[10px] px-2 py-0.5 rounded bg-washi-subtle dark:bg-sumi-subtle text-washi-stone shrink-0">
+                      待機中
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onclick="pickCustomSaveFolder()"
+                    class="w-full h-11 rounded-xl bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg text-xs font-bold flex items-center justify-center gap-2 active:scale-98 transition"
+                  >
+                    <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                    <span>保存先フォルダを選択する</span>
+                  </button>
+                </div>
+              </div>
+
+              <div onclick="selectStorageMode('local')" class="p-4 rounded-2xl border cursor-pointer transition storage-option" data-mode="local">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-start gap-3">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-washi-stone mt-0.5 shrink-0"></i>
+                    <div>
+                      <p class="text-sm font-bold text-washi-ink dark:text-sumi-ink">アプリ内保存（標準・設定不要）</p>
+                      <p class="text-xs text-washi-stone dark:text-sumi-stone mt-0.5">
+                        ブラウザ内に即時保存。電波の届かない地下の居酒屋でも快適
+                      </p>
+                    </div>
+                  </div>
+                  <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center radio-dot shrink-0 mt-0.5"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+              <button type="button" onclick="exportToChosenFolderOrFile()" class="h-11 px-3 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-xs font-bold text-washi-ink dark:text-sumi-ink flex items-center justify-center gap-1.5">
+                <i data-lucide="share" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+                <span>バックアップ書き出し</span>
+              </button>
+              <label class="h-11 px-3 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-xs font-bold text-washi-ink dark:text-sumi-ink flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="folder-input" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+                <span>データ読み込み</span>
+                <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-5 bg-washi-card dark:bg-sumi-card border-t border-washi-border dark:border-sumi-border shrink-0">
+          <button onclick="closeSettingsModal()" class="w-full h-12 rounded-xl bg-ai dark:bg-kin-bright text-white dark:text-sumi-bg font-bold text-sm">
+            設定を閉じる
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-[80] hidden px-4 py-3 rounded-2xl bg-washi-ink dark:bg-sumi-card text-white dark:text-sumi-ink border border-washi-border dark:border-kin-bright/50 shadow-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap animate-in">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-text">保存しました</span>
+    </div>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. PWA（Service Worker登録・インストール案内）
+    // =========================================================================
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-app-btn');
+      if (btn) { btn.classList.remove('hidden'); btn.classList.add('flex'); }
+    });
+    async function promptInstallApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice.catch(() => null);
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('install-app-btn');
+      if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
+    }
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          reg.addEventListener('updatefound', () => {
+            const sw = reg.installing;
+            if (!sw) return;
+            sw.addEventListener('statechange', () => {
+              if (sw.state === 'installed' && navigator.serviceWorker.controller) {
+                showToast('新しいバージョンがあります。再読み込みすると更新されます');
+              }
+            });
+          });
+        }).catch(() => {});
+      });
+    }
+    function detectInstallGuideText() {
+      const el = document.getElementById('install-guide-text');
+      if (!el) return;
+      const ua = navigator.userAgent || '';
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone) { el.textContent = 'ホーム画面からアプリとして起動中です。'; return; }
+      if (/iPhone|iPad|iPod/.test(ua)) el.textContent = 'iPhone：Safari下部の共有ボタン →「ホーム画面に追加」→「追加」で、アプリとして起動できます。';
+      else if (/Android/.test(ua)) el.textContent = 'Android：Chromeのメニュー（︙）→「アプリをインストール」または「ホーム画面に追加」で、アプリとして起動できます。';
+    }
+
+    // =========================================================================
+    // 1. 和モダン・ラベルSVGデータ生成（画像未設定時のフォールバック用）
+    // =========================================================================
+    function createLabelSvgDataUrl(title, sub, accentHex = '#263B5E') {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+          <rect width="400" height="400" fill="#EFECE4" />
+          <rect x="85" y="45" width="230" height="310" rx="4" fill="#FFFFFF" stroke="#DCD5C7" stroke-width="2"/>
+          <rect x="95" y="55" width="210" height="290" rx="2" fill="none" stroke="${accentHex}" stroke-width="1" stroke-opacity="0.45"/>
+          <rect x="122" y="285" width="26" height="26" rx="2" fill="#B83B2B"/>
+          <text x="135" y="303" font-family="serif" font-size="13" font-weight="bold" fill="#FFFFFF" text-anchor="middle">酒</text>
+          <text x="200" y="182" font-family="serif" font-size="40" font-weight="bold" fill="#1C1B18" text-anchor="middle" letter-spacing="4">${escapeHtml(title)}</text>
+          <text x="200" y="228" font-family="sans-serif" font-size="13" font-weight="bold" fill="#6E6A63" text-anchor="middle" letter-spacing="2">${escapeHtml(sub)}</text>
+          <line x1="145" y1="248" x2="255" y2="248" stroke="${accentHex}" stroke-width="1.2" stroke-opacity="0.6"/>
+        </svg>
+      `;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+    }
+
+    // =========================================================================
+    // 2. 初期サンプルデータ
+    // =========================================================================
+    const INITIAL_SAKE_LOGS = [
+      {
+        id: 'sake-1',
+        brand: '花泉 本醸造',
+        kana: 'はないずみ ほんじょうぞう',
+        brewery: '花泉酒造（福島県南会津町）',
+        spec: 'もち米四段仕込み',
+        date: '2026-12-12',
+        isLimited: false,
+        rating: 5,
+        aiNotes: '全量会津産米と超軟水「高清水」を使用。伝承の「もち米四段仕込み」による優しい甘みとふっくらした旨みが広がり、後味はすっきりキレる食中酒。冷酒からぬる燗まで万能。',
+        memo: 'グラスに注がれた透明感が綺麗。和食全般に寄り添う優しい味わい。',
+        photo: createLabelSvgDataUrl('花 泉', 'もち米四段仕込み', '#2E5A44')
+      },
+      {
+        id: 'sake-2',
+        brand: 'ロ万 純米吟醸 もち米四段仕込み',
+        kana: 'ろまん じゅんまいぎんじょう',
+        brewery: '花泉酒造（福島県南会津町）',
+        spec: '純米吟醸・特約店限定',
+        date: '2026-12-05',
+        isLimited: true,
+        rating: 5,
+        aiNotes: '花泉酒造の特約店限定ブランド。華やかな香りと、もち米四段仕込みならではのジューシーで丸みのある甘みが調和。',
+        memo: '花泉と飲み比べ。フルーティーで華やか。リピート確定。',
+        photo: createLabelSvgDataUrl('ロ 万', '特約店限定流通酒', '#263B5E')
+      }
+    ];
+
+    // =========================================================================
+    // 3. 状態管理 ＆ 初期化
+    // =========================================================================
+    const STORAGE_KEY_LOGS = 'sakelog_records_v3'; // 旧版移行用
+    const STORAGE_KEY_SETTINGS = 'sakelog_settings_v4';
+    const STORAGE_KEY_SETTINGS_OLD = 'sakelog_settings_v3';
+    const SCHEMA_VERSION = 4;
+    const DB_NAME = 'sakelog-db';
+    const DB_VERSION = 1;
+
+    let sakeLogs = [];
+    let appSettings = {
+      theme: 'light',
+      storageMode: 'local',
+      customFolderName: '',
+      customApiKey: ''
+    };
+
+    let selectedDirectoryHandle = null;
+    let liveCameraStream = null;
+    let shouldOpenNewModalAfterCamera = false;
+    let splashTimeoutId = null;
+
+    let currentSort = 'date';
+    let onlyLimited = false;
+    let currentDetailId = null;
+    let currentRecordLimited = false;
+    let currentRecordRating = 4;
+    let currentPhotoDataUrl = '';
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadFromStorage();
+      applyTheme(appSettings.theme);
+      updateSettingsUI();
+      renderLogList();
+      detectInstallGuideText();
+      updateStorageUsageText();
+      lucide.createIcons();
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      splashTimeoutId = setTimeout(() => {
+        hideSplashScreen();
+      }, 2000);
+    });
+
+    function hideSplashScreen() {
+      if (splashTimeoutId) {
+        clearTimeout(splashTimeoutId);
+        splashTimeoutId = null;
+      }
+      const splash = document.getElementById('splash-screen');
+      if (!splash || splash.classList.contains('hidden')) return;
+      splash.style.opacity = '0';
+      setTimeout(() => splash.classList.add('hidden'), 650);
+    }
+
+    function showSplashScreen() {
+      const splash = document.getElementById('splash-screen');
+      if (!splash) return;
+      splash.classList.remove('hidden');
+      requestAnimationFrame(() => splash.style.opacity = '1');
+      if (splashTimeoutId) clearTimeout(splashTimeoutId);
+      splashTimeoutId = setTimeout(() => hideSplashScreen(), 2200);
+    }
+
+    // ---- IndexedDB（写真を含む記録を大容量で保存。localStorageの約5MB上限を回避） ----
+    let dbPromise = null;
+    function openDb() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) { reject(new Error('IndexedDB unavailable')); return; }
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('records')) db.createObjectStore('records', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+    function idbTx(storeName, mode, fn) {
+      return openDb().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, mode);
+        const store = tx.objectStore(storeName);
+        let result;
+        try { result = fn(store); } catch (e) { reject(e); return; }
+        tx.oncomplete = () => resolve(result && result.result !== undefined ? result.result : result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      }));
+    }
+    async function idbGetAllRecords() {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction('records', 'readonly').objectStore('records').getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbPutAllRecords(records) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('records', 'readwrite');
+        const store = tx.objectStore('records');
+        store.clear();
+        records.forEach(r => store.put(r));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    }
+    async function idbMetaSet(key, value) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('meta', 'readwrite');
+        tx.objectStore('meta').put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function idbMetaGet(key) {
+      const db = await openDb();
+      return new Promise((resolve, reject) => {
+        const req = db.transaction('meta', 'readonly').objectStore('meta').get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // ---- 銘柄名寄せキー（表記ゆれ吸収：全角半角・ひらがなカタカナ・空白記号） ----
+    function toKatakana(str) {
+      return String(str || '').replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+    }
+    function normalizeForMatch(str) {
+      return toKatakana(String(str || '').normalize('NFKC'))
+        .toLowerCase()
+        .replace(/[\s・\-ー―_.,、。/\\()（）\[\]「」『』]/g, '');
+    }
+    const SPEC_WORDS_FOR_KEY = ['トクベツジュンマイダイギンジョウ','ジュンマイダイギンジョウ','トクベツジュンマイ','ジュンマイギンジョウ','ホンジョウゾウ','ジュンマイ','ギンジョウ','ダイギンジョウ','ナマゲンシュ','ゲンシュ','ムロカ','純米大吟醸','特別純米','純米吟醸','本醸造','純米','吟醸','大吟醸','生原酒','原酒','無濾過'];
+    function computeBrandKey(brand, kana) {
+      const base = (kana && kana.trim()) ? kana : brand;
+      let key = normalizeForMatch(base);
+      SPEC_WORDS_FOR_KEY.forEach(w => { key = key.split(normalizeForMatch(w)).join(''); });
+      return key || normalizeForMatch(brand);
+    }
+    function normalizeRecord(r) {
+      if (!r || typeof r !== 'object') return null;
+      const brand = String(r.brand || '').trim();
+      if (!brand) return null;
+      const kana = String(r.kana || '').trim();
+      const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(r.date || '');
+      const ratingNum = parseInt(r.rating, 10);
+      const now = new Date().toISOString();
+      return {
+        id: String(r.id || `sake-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+        brand,
+        kana,
+        brandKey: computeBrandKey(brand, kana),
+        brewery: String(r.brewery || '').trim(),
+        spec: String(r.spec || '').trim(),
+        date: dateOk ? r.date : getTodayString(),
+        isLimited: r.isLimited === true,
+        rating: Number.isFinite(ratingNum) ? Math.min(5, Math.max(0, ratingNum)) : 0,
+        aiNotes: String(r.aiNotes || ''),
+        memo: String(r.memo || ''),
+        photo: typeof r.photo === 'string' ? r.photo : '',
+        createdAt: r.createdAt || now,
+        updatedAt: r.updatedAt || r.createdAt || now,
+        schemaVersion: SCHEMA_VERSION
+      };
+    }
+
+    async function loadFromStorage() {
+      // 設定（小さいのでlocalStorage。新旧キーを移行）
+      try {
+        const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS) || localStorage.getItem(STORAGE_KEY_SETTINGS_OLD);
+        if (savedSettings) appSettings = { ...appSettings, ...JSON.parse(savedSettings) };
+      } catch (e) {}
+      // 記録（IndexedDB優先 → 旧localStorageから移行 → 初回はサンプル）
+      try {
+        const fromDb = await idbGetAllRecords();
+        if (fromDb && fromDb.length > 0) {
+          sakeLogs = fromDb.map(normalizeRecord).filter(Boolean);
+          return;
+        }
+      } catch (e) {}
+      try {
+        const savedLogs = localStorage.getItem(STORAGE_KEY_LOGS);
+        if (savedLogs) {
+          const parsed = JSON.parse(savedLogs);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            sakeLogs = parsed.map(normalizeRecord).filter(Boolean);
+            saveLogsToLocalStorage();
+            return;
+          }
+        }
+      } catch (e) {}
+      sakeLogs = INITIAL_SAKE_LOGS.map(normalizeRecord).filter(Boolean);
+      saveLogsToLocalStorage();
+      // フォルダハンドル復元（対応ブラウザのみ）
+      restoreDirectoryHandle().catch(() => {});
+    }
+
+    let persistQueue = Promise.resolve();
+    function saveLogsToLocalStorage() {
+      const snapshot = JSON.parse(JSON.stringify(sakeLogs));
+      persistQueue = persistQueue.then(async () => {
+        try {
+          await idbPutAllRecords(snapshot);
+        } catch (e) {
+          try { localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(snapshot)); }
+          catch (e2) { showToast('保存に失敗しました。バックアップ書き出しをお試しください'); }
+        }
+        updateStorageUsageText();
+      });
+      return persistQueue;
+    }
+
+    async function updateStorageUsageText() {
+      const el = document.getElementById('storage-usage-text');
+      if (!el) return;
+      const sampleBtn = document.getElementById('delete-samples-btn');
+      if (sampleBtn) sampleBtn.classList.toggle('hidden', !sakeLogs.some(r => r.id === 'sake-1' || r.id === 'sake-2'));
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          const usedMb = ((est.usage || 0) / 1024 / 1024).toFixed(1);
+          el.textContent = `記録 ${sakeLogs.length} 件｜端末内の使用容量 約${usedMb}MB（写真込み）。容量は端末により異なりますが、数百件規模まで保存できます。`;
+          return;
+        }
+      } catch (e) {}
+      el.textContent = `記録 ${sakeLogs.length} 件を端末内に保存しています。`;
+    }
+    function deleteSampleRecords() {
+      sakeLogs = sakeLogs.filter(r => r.id !== 'sake-1' && r.id !== 'sake-2');
+      saveLogsToLocalStorage();
+      renderLogList();
+      showToast('サンプル記録を削除しました');
+    }
+
+    function saveSettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(appSettings));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. テーマ切替
+    // =========================================================================
+    function toggleThemeMode() {
+      const nextTheme = appSettings.theme === 'light' ? 'dark' : 'light';
+      appSettings.theme = nextTheme;
+      saveSettingsToStorage();
+      applyTheme(nextTheme);
+      showToast(nextTheme === 'light' ? 'ホワイトモード（白和紙）に切り替えました' : 'ダークモード（墨色）に切り替えました');
+    }
+
+    function applyTheme(theme) {
+      const htmlEl = document.documentElement;
+      const iconEl = document.getElementById('theme-icon');
+      if (theme === 'dark') {
+        htmlEl.classList.add('dark');
+        if (iconEl) iconEl.setAttribute('data-lucide', 'sun');
+      } else {
+        htmlEl.classList.remove('dark');
+        if (iconEl) iconEl.setAttribute('data-lucide', 'moon');
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 5. カメラ撮影 ＆ 画像リサイズ処理
+    // =========================================================================
+    async function openCameraCaptureFlow(openNewRecordModal) {
+      shouldOpenNewModalAfterCamera = openNewRecordModal;
+
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          liveCameraStream = stream;
+          const videoEl = document.getElementById('live-camera-video');
+          videoEl.srcObject = stream;
+          document.getElementById('live-camera-modal').classList.remove('hidden');
+          lucide.createIcons();
+          return;
+        } catch (err) {
+          console.warn('WebRTC camera unavailable, falling back to file input:', err);
+        }
+      }
+      triggerNativeCameraInput();
+    }
+
+    function triggerNativeCameraInput() {
+      closeLiveCameraModal();
+      const inputEl = document.getElementById('native-camera-fallback-input');
+      if (inputEl) inputEl.click();
+    }
+
+    function handleNativeCameraFallback(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (shouldOpenNewModalAfterCamera) {
+        openRecordModal();
+      }
+      processImageFile(file, true);
+      event.target.value = '';
+    }
+
+    function captureFromLiveVideo() {
+      const videoEl = document.getElementById('live-camera-video');
+      if (!videoEl || !videoEl.videoWidth) {
+        showToast('カメラ映像の準備中です');
+        return;
+      }
+
+      const dataUrl = drawResizedToDataUrl(videoEl, videoEl.videoWidth, videoEl.videoHeight);
+
+      closeLiveCameraModal();
+      if (shouldOpenNewModalAfterCamera) {
+        openRecordModal();
+      }
+      setPhotoPreview(dataUrl);
+      runAiLabelAnalysis();
+    }
+
+    function closeLiveCameraModal() {
+      if (liveCameraStream) {
+        liveCameraStream.getTracks().forEach(track => track.stop());
+        liveCameraStream = null;
+      }
+      const videoEl = document.getElementById('live-camera-video');
+      if (videoEl) videoEl.srcObject = null;
+      document.getElementById('live-camera-modal').classList.add('hidden');
+    }
+
+    function handlePhotoSelected(event, autoRunAi) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      processImageFile(file, autoRunAi);
+      event.target.value = '';
+    }
+
+    function drawResizedToDataUrl(source, srcW, srcH) {
+      const maxDim = 1280;
+      let w = srcW, h = srcH;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(source, 0, 0, w, h);
+      return canvas.toDataURL('image/jpeg', 0.85);
+    }
+    async function processImageFile(file, autoRunAi) {
+      try {
+        let dataUrl = '';
+        if ('createImageBitmap' in window) {
+          // EXIFの向きを反映して読み込む（iPhone写真の回転ずれ防止）
+          const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file));
+          dataUrl = drawResizedToDataUrl(bmp, bmp.width, bmp.height);
+          if (bmp.close) bmp.close();
+        } else {
+          dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+              const img = new Image();
+              img.onload = () => resolve(drawResizedToDataUrl(img, img.width, img.height));
+              img.onerror = reject;
+              img.src = e.target.result;
+            };
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        }
+        setPhotoPreview(dataUrl);
+        if (autoRunAi) runAiLabelAnalysis();
+        else showToast('写真を読み込みました');
+      } catch (e) {
+        showToast('写真の読み込みに失敗しました');
+      }
+    }
+
+    // =========================================================================
+    // 6. 本物のAIラベル解析 ＋ インターネット検索（Google Search Grounding）
+    // =========================================================================
+    async function runAiLabelAnalysis() {
+      const btn = document.getElementById('ai-analyze-btn');
+      const btnText = document.getElementById('ai-analyze-btn-text');
+      const statusBox = document.getElementById('ai-status-box');
+      const statusMsg = document.getElementById('ai-status-msg');
+      const keyShortcut = document.getElementById('ai-key-shortcut');
+
+      const apiKey = (appSettings.customApiKey || '').trim();
+      const typedBrand = document.getElementById('input-brand').value.trim();
+      const hasRealPhoto = currentPhotoDataUrl && (currentPhotoDataUrl.startsWith('data:image/jpeg') || currentPhotoDataUrl.startsWith('data:image/png'));
+
+      statusBox.classList.remove('hidden');
+      keyShortcut.classList.add('hidden');
+
+      // APIキー未設定時は勝手にダミー文字を入れず、設定導線と手入力・Web検索を案内する
+      if (!apiKey) {
+        statusMsg.textContent = '⚠️ AI解析を使うには、設定画面から無料のGemini APIキーを登録してください（未設定のため手入力・Google検索をご利用いただけます）。';
+        keyShortcut.classList.remove('hidden');
+        return;
+      }
+
+      if (!hasRealPhoto && !typedBrand) {
+        statusMsg.textContent = 'ラベル写真を撮影・選択するか、銘柄名を入力してから実行してください。';
+        return;
+      }
+
+      btn.disabled = true;
+      btnText.textContent = 'AIとネット情報で解析中...';
+      statusMsg.textContent = '🔍 ラベル文字の読み取りとインターネット上の酒蔵・銘柄情報を検索しています...';
+
+      try {
+        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+
+        const promptText = hasRealPhoto
+          ? `あなたは日本酒の専門家（唎酒師）です。添付された日本酒ラベルの画像を読み取り、さらにGoogle検索ツールを使ってインターネット上の正確な酒蔵・銘柄情報も確認したうえで、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
+${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
+{
+  "brand": "正確な銘柄名（特定名称も含む）",
+  "kana": "銘柄のひらがな読み（ソート用）",
+  "brewery": "酒蔵名（都道府県名）",
+  "spec": "特定名称や製法スペック（例：純米吟醸 無濾過生原酒）",
+  "isLimited": trueまたはfalse（季節限定・特約店限定・限定出荷・生原酒など限定ボトルならtrue）,
+  "aiNotes": "インターネット情報も踏まえたこのお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約"
+}`
+          : `あなたは日本酒の専門家（唎酒師）です。日本酒「${typedBrand}」についてGoogle検索ツールを使ってインターネット上の正確な情報を調べ、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
+{
+  "brand": "${typedBrand}",
+  "kana": "銘柄のひらがな読み",
+  "brewery": "酒蔵名（都道府県名）",
+  "spec": "特定名称や製法スペック",
+  "isLimited": trueまたはfalse,
+  "aiNotes": "このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約"
+}`;
+
+        const parts = [{ text: promptText }];
+        if (hasRealPhoto) {
+          const base64Data = currentPhotoDataUrl.split(',')[1];
+          const mimeType = currentPhotoDataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
+          parts.push({ inlineData: { mimeType, data: base64Data } });
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 60000);
+        let response;
+        try {
+          response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            signal: controller.signal,
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts }],
+              tools: [{ google_search: {} }],
+              generationConfig: { temperature: 0.2 }
+            })
+          });
+        } finally { clearTimeout(timeoutId); }
+
+        if (!response.ok) {
+          const errData = await response.json().catch(() => ({}));
+          const raw = errData?.error?.message || `HTTP ${response.status}`;
+          let friendly = raw;
+          if (response.status === 400 || response.status === 403) friendly = 'APIキーが無効か、利用権限がありません。設定画面でキーを確認してください';
+          else if (response.status === 429) friendly = '無料枠の上限に達した可能性があります。少し時間をおいて再試行してください';
+          else if (response.status >= 500) friendly = 'AI側で一時的なエラーが発生しました。少し時間をおいて再試行してください';
+          throw new Error(friendly);
+        }
+
+        const result = await response.json();
+        const rawText = result?.candidates?.[0]?.content?.parts
+          ?.map(p => p.text || '')
+          .join('\n')
+          .trim();
+
+        if (!rawText) {
+          throw new Error('AIからの応答が空でした');
+        }
+
+        const parsed = extractJsonFromAiResponse(rawText);
+        if (!parsed) {
+          throw new Error('AI応答の解析に失敗しました');
+        }
+
+        applyAiResultToForm(parsed);
+        statusMsg.textContent = `✨ 解析完了：「${parsed.brand || '銘柄'}」の情報をネット検索結果とあわせて入力しました`;
+        showToast('AIとネット情報から自動入力しました');
+      } catch (err) {
+        console.error('AI Analysis Error:', err);
+        const msg = err && err.name === 'AbortError' ? '通信がタイムアウトしました。電波の良い場所で再試行してください' : err.message;
+        statusMsg.textContent = `❌ AI解析エラー: ${msg}（手入力・下のGoogle検索ボタンでも記録できます）`;
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'AIとネット情報で銘柄・特徴を解析';
+      }
+    }
+
+    function extractJsonFromAiResponse(text) {
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        const match = text.match(/\{[\s\S]*\}/);
+        if (match) {
+          try {
+            return JSON.parse(match[0]);
+          } catch (e2) {
+            return null;
+          }
+        }
+        return null;
+      }
+    }
+
+    function applyAiResultToForm(data) {
+      const s = (v) => typeof v === 'string' ? v.trim() : '';
+      if (s(data.brand)) document.getElementById('input-brand').value = s(data.brand);
+      if (s(data.kana)) document.getElementById('input-kana').value = s(data.kana);
+      if (s(data.brewery)) document.getElementById('input-brewery').value = s(data.brewery);
+      if (s(data.spec)) document.getElementById('input-spec').value = s(data.spec);
+      if (typeof data.isLimited === 'boolean') setRecordLimitedState(data.isLimited);
+      if (s(data.aiNotes)) document.getElementById('input-ai-notes').value = s(data.aiNotes);
+    }
+
+    // =========================================================================
+    // 7. LINE共有機能
+    // =========================================================================
+    function shareRecordToLine(id, event = null) {
+      if (event) event.stopPropagation();
+      const item = sakeLogs.find(x => x.id === id);
+      if (!item) return;
+
+      const stars = '★'.repeat(item.rating || 0) + '☆'.repeat(Math.max(0, 5 - (item.rating || 0)));
+      const limitedLine = item.isLimited ? '【限定ボトル】\n' : '';
+      const lines = [
+        `🍶 SAKElog 酒録`,
+        `${limitedLine}■ 銘柄：${item.brand}`,
+        item.brewery ? `■ 蔵元：${item.brewery}` : '',
+        item.spec ? `■ 特定名称：${item.spec}` : '',
+        `■ 飲んだ日：${formatJapaneseDate(item.date)}`,
+        `■ 評価：${stars}`,
+        item.memo ? `\n📝 メモ：\n${item.memo}` : '',
+        item.aiNotes ? `\n✨ お酒の特徴：\n${item.aiNotes}` : ''
+      ].filter(Boolean);
+
+      const shareText = lines.join('\n');
+      copyTextToClipboard(shareText);
+
+      const lineShareUrl = `https://line.me/R/share?text=${encodeURIComponent(shareText)}`;
+      const popup = window.open(lineShareUrl, '_blank', 'noopener,noreferrer');
+      if (!popup) window.location.href = lineShareUrl;
+      showToast('LINE投稿画面を開きました（文章もコピー済）');
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+        return;
+      }
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 8. 保存場所フォルダの選択 ＆ 書き出し・読み込み
+    // =========================================================================
+    async function restoreDirectoryHandle() {
+      try {
+        const handle = await idbMetaGet('directoryHandle');
+        if (!handle) return;
+        const perm = await handle.queryPermission({ mode: 'readwrite' }).catch(() => 'denied');
+        if (perm === 'granted') {
+          selectedDirectoryHandle = handle;
+          appSettings.customFolderName = handle.name;
+          updateSettingsUI();
+        }
+      } catch (e) {}
+    }
+    async function pickCustomSaveFolder() {
+      if ('showDirectoryPicker' in window) {
+        try {
+          const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          selectedDirectoryHandle = dirHandle;
+          appSettings.storageMode = 'folder';
+          appSettings.customFolderName = dirHandle.name;
+          saveSettingsToStorage();
+          idbMetaSet('directoryHandle', dirHandle).catch(() => {});
+          updateSettingsUI();
+          await writeLogsToSelectedFolder(null);
+          showToast(`保存先フォルダ「${dirHandle.name}」を設定しました`);
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+      // iPhone等：フォルダ自動保存はブラウザ仕様で不可。書き出し（共有シート）で保存する
+      showToast('このブラウザはフォルダ自動保存に未対応です。「バックアップ書き出し」からiCloud Drive等へ保存できます');
+    }
+
+    async function writeLogsToSelectedFolder(latestRecordWithPhoto) {
+      if (!selectedDirectoryHandle) return false;
+      try {
+        const jsonHandle = await selectedDirectoryHandle.getFileHandle('SAKElog_data.json', { create: true });
+        const writable = await jsonHandle.createWritable();
+        const payload = {
+          app: 'SAKElog',
+          updatedAt: new Date().toISOString(),
+          records: sakeLogs
+        };
+        await writable.write(JSON.stringify(payload, null, 2));
+        await writable.close();
+
+        if (latestRecordWithPhoto && latestRecordWithPhoto.photo && latestRecordWithPhoto.photo.startsWith('data:image/jpeg')) {
+          const safeBrand = (latestRecordWithPhoto.brand || 'sake').replace(/[\\/:*?"<>|\s]/g, '_');
+          const fileName = `${latestRecordWithPhoto.date}_${safeBrand}_${latestRecordWithPhoto.id.slice(-4)}.jpg`;
+          const imgHandle = await selectedDirectoryHandle.getFileHandle(fileName, { create: true });
+          const imgWritable = await imgHandle.createWritable();
+          const res = await fetch(latestRecordWithPhoto.photo);
+          const blob = await res.blob();
+          await imgWritable.write(blob);
+          await imgWritable.close();
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    async function exportToChosenFolderOrFile() {
+      if (selectedDirectoryHandle) {
+        const ok = await writeLogsToSelectedFolder(null);
+        if (ok) {
+          showToast(`フォルダ「${selectedDirectoryHandle.name}」へ保存しました`);
+          return;
+        }
+      }
+
+      const payload = {
+        app: 'SAKElog',
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: new Date().toISOString(),
+        records: sakeLogs
+      };
+      const fileName = `SAKElog_${getTodayString()}.json`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const file = new File([blob], fileName, { type: 'application/json' });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: 'SAKElog バックアップ保存' });
+          showToast('指定先へ書き出しました');
+          return;
+        } catch (e) {
+          if (e.name === 'AbortError') return;
+        }
+      }
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('酒ログファイルをダウンロード保存しました');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const records = Array.isArray(parsed) ? parsed : parsed.records;
+          if (!Array.isArray(records)) { showToast('有効なSAKElogファイルではありません'); return; }
+          const incoming = records.map(normalizeRecord).filter(Boolean);
+          if (incoming.length === 0) { showToast('読み込める記録がありませんでした'); return; }
+          // 既存を消さずに統合（同じIDは更新日時が新しい方を採用）
+          const byId = new Map(sakeLogs.map(r => [r.id, r]));
+          let added = 0, updated = 0;
+          incoming.forEach(r => {
+            const cur = byId.get(r.id);
+            if (!cur) { byId.set(r.id, r); added++; }
+            else if ((r.updatedAt || '') > (cur.updatedAt || '')) { byId.set(r.id, r); updated++; }
+          });
+          sakeLogs = Array.from(byId.values());
+          saveLogsToLocalStorage();
+          renderLogList();
+          showToast(`読み込み完了：追加${added}件・更新${updated}件（合計${sakeLogs.length}件）`);
+        } catch (err) {
+          showToast('ファイルの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 9. 一覧描画・ソート・絞り込み
+    // =========================================================================
+    function handleFilterChange() {
+      const q = document.getElementById('search-input').value.trim();
+      document.getElementById('clear-search-btn').classList.toggle('hidden', q.length === 0);
+      renderLogList();
+    }
+
+    function clearSearch() {
+      document.getElementById('search-input').value = '';
+      handleFilterChange();
+    }
+
+    function toggleLimitedFilter() {
+      onlyLimited = !onlyLimited;
+      const btn = document.getElementById('filter-limited-btn');
+      if (onlyLimited) {
+        btn.className = 'shrink-0 h-10 px-3.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-shu-light dark:bg-shu-dark border-shu text-shu';
+      } else {
+        btn.className = 'shrink-0 h-10 px-3.5 rounded-xl text-xs font-medium border transition flex items-center gap-1.5 bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone';
+      }
+      renderLogList();
+    }
+
+    function setSortMode(mode) {
+      currentSort = mode;
+      const modes = ['date', 'brand', 'rating'];
+      const labels = {
+        date: '新しい順',
+        brand: '銘柄順（あいうえお）',
+        rating: 'お気に入り順'
+      };
+
+      modes.forEach(m => {
+        const btn = document.getElementById(`sort-${m}-btn`);
+        if (m === mode) {
+          btn.className = 'shrink-0 h-10 px-3.5 rounded-xl text-xs font-bold border transition bg-ai text-white border-ai dark:bg-kin-bright/20 dark:text-kin-bright dark:border-kin-bright';
+        } else {
+          btn.className = 'shrink-0 h-10 px-3.5 rounded-xl text-xs font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone';
+        }
+      });
+
+      document.getElementById('sort-indicator-label').textContent = labels[mode];
+      renderLogList();
+    }
+
+    function renderLogList() {
+      const container = document.getElementById('log-list-container');
+      const query = document.getElementById('search-input').value.trim().toLowerCase();
+
+      const brandCounts = {};
+      sakeLogs.forEach(item => {
+        const key = item.brandKey || computeBrandKey(item.brand, item.kana);
+        brandCounts[key] = (brandCounts[key] || 0) + 1;
+      });
+
+      document.getElementById('total-count').textContent = sakeLogs.length;
+      document.getElementById('unique-brand-count').textContent = Object.keys(brandCounts).length;
+
+      const normalizedQuery = normalizeForMatch(query);
+      let filtered = sakeLogs.filter(item => {
+        if (onlyLimited && !item.isLimited) return false;
+        if (!query) return true;
+        const target = normalizeForMatch(`${item.brand} ${item.kana || ''} ${item.brewery || ''} ${item.spec || ''} ${item.memo || ''} ${item.aiNotes || ''}`);
+        return target.includes(normalizedQuery);
+      });
+
+      filtered.sort((a, b) => {
+        if (currentSort === 'date') {
+          return (b.date || '').localeCompare(a.date || '');
+        } else if (currentSort === 'brand') {
+          const ka = (a.kana || a.brand).trim();
+          const kb = (b.kana || b.brand).trim();
+          const cmp = ka.localeCompare(kb, 'ja');
+          if (cmp !== 0) return cmp;
+          return (b.date || '').localeCompare(a.date || '');
+        } else if (currentSort === 'rating') {
+          if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+          return (b.date || '').localeCompare(a.date || '');
+        }
+        return 0;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 px-6 bg-washi-card dark:bg-sumi-card rounded-3xl border border-washi-border dark:border-sumi-border">
+            <i data-lucide="wine" class="w-9 h-9 text-washi-stone mx-auto mb-3 opacity-60"></i>
+            <p class="font-mincho text-base font-bold text-washi-ink dark:text-sumi-ink">該当する記録がありません</p>
+            <p class="text-xs text-washi-stone dark:text-sumi-stone mt-1.5">下の「カメラで撮影して記録」から最初の一献を残しましょう</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      let lastBrandHeader = '';
+      container.innerHTML = filtered.map(item => {
+        const count = brandCounts[item.brandKey || computeBrandKey(item.brand, item.kana)] || 1;
+        const formattedDate = formatJapaneseDate(item.date);
+        const starsHtml = Array.from({ length: 5 }, (_, i) =>
+          `<span class="${i < (item.rating || 0) ? 'text-kin dark:text-kin-bright' : 'text-washi-border dark:text-sumi-border'}">★</span>`
+        ).join('');
+
+        let groupHeaderHtml = '';
+        const groupKey = item.brandKey || computeBrandKey(item.brand, item.kana);
+        if (currentSort === 'brand' && groupKey !== lastBrandHeader) {
+          lastBrandHeader = groupKey;
+          groupHeaderHtml = `
+            <div class="pt-3 pb-1 flex items-center justify-between border-b border-washi-border dark:border-sumi-border">
+              <span class="font-mincho text-sm font-bold text-ai dark:text-kin-bright">${escapeHtml(item.brand)}</span>
+              <span class="text-[11px] font-mincho text-washi-stone dark:text-sumi-stone">累計 ${count} 献</span>
+            </div>
+          `;
+        }
+
+        return `
+          ${groupHeaderHtml}
+          <article
+            onclick="openDetailModal('${item.id}')"
+            class="bg-washi-card dark:bg-sumi-card hover:border-ai/40 dark:hover:border-kin-bright/40 transition rounded-2xl p-3.5 border ${item.isLimited ? 'border-shu/35' : 'border-washi-border dark:border-sumi-border'} flex gap-3.5 cursor-pointer shadow-2xs"
+          >
+            <div class="relative w-24 h-28 rounded-xl overflow-hidden bg-washi-subtle dark:bg-sumi-subtle shrink-0 border border-washi-border dark:border-sumi-border">
+              <img src="${item.photo}" alt="${escapeHtml(item.brand)}" class="w-full h-full object-cover" />
+              ${item.isLimited ? `
+                <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-xs bg-shu text-white font-mincho text-[10px] font-bold tracking-wider shadow-xs">
+                  限定
+                </span>
+              ` : ''}
+            </div>
+
+            <div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+              <div>
+                <div class="flex items-center justify-between gap-1.5">
+                  <span class="text-[11px] text-washi-stone dark:text-sumi-stone flex items-center gap-1">
+                    <i data-lucide="calendar" class="w-3 h-3 text-ai dark:text-kin-bright"></i>
+                    ${formattedDate}
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    ${count > 1 ? `
+                      <span class="px-2 py-0.5 rounded-full bg-ai-light dark:bg-kin-bright/15 text-ai dark:text-kin-bright text-[10px] font-bold">
+                        ${count}回目
+                      </span>
+                    ` : ''}
+                    <button
+                      type="button"
+                      onclick="shareRecordToLine('${item.id}', event)"
+                      class="h-7 px-2.5 rounded-lg bg-[#06C755]/12 dark:bg-[#06C755]/20 hover:bg-[#06C755] text-[#059c42] dark:text-[#2ce376] hover:text-white text-[10px] font-bold flex items-center gap-1 transition"
+                      title="LINEに投稿する"
+                    >
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2C6.48 2 2 5.58 2 10c0 3.95 3.55 7.26 8.35 7.89.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.88-3.46 8.02-5.93C21.37 13.3 22 11.73 22 10c0-4.42-4.48-8-10-8z"/>
+                      </svg>
+                      <span>LINE</span>
+                    </button>
+                  </div>
+                </div>
+
+                <h3 class="font-mincho text-[17px] font-bold text-washi-ink dark:text-sumi-ink truncate mt-1 leading-snug">
+                  ${escapeHtml(item.brand)}
+                </h3>
+                <p class="text-xs text-washi-stone dark:text-sumi-stone truncate mt-0.5">
+                  ${escapeHtml(item.brewery || '蔵元未設定')}
+                </p>
+              </div>
+
+              <div class="mt-2">
+                <p class="text-xs text-washi-stone dark:text-sumi-stone line-clamp-1">
+                  ${escapeHtml(item.memo || item.aiNotes || '')}
+                </p>
+                <div class="flex items-center justify-between mt-2">
+                  <span class="text-[10px] px-2 py-0.5 rounded-md bg-washi-subtle dark:bg-sumi-subtle text-washi-ink dark:text-sumi-ink truncate max-w-[135px]">
+                    ${escapeHtml(item.spec || '日本酒')}
+                  </span>
+                  <div class="text-xs tracking-tighter">${starsHtml}</div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10. 新規記録・編集モーダル
+    // =========================================================================
+    function openRecordModal(editItem = null) {
+      const modal = document.getElementById('record-modal');
+      modal.classList.remove('hidden');
+
+      if (editItem) {
+        document.getElementById('record-modal-title').innerHTML = `<span class="w-1 h-5 bg-shu rounded-full"></span>酒録を編集する`;
+        document.getElementById('edit-record-id').value = editItem.id;
+        document.getElementById('input-brand').value = editItem.brand || '';
+        document.getElementById('input-kana').value = editItem.kana || '';
+        document.getElementById('input-date').value = editItem.date || getTodayString();
+        document.getElementById('input-brewery').value = editItem.brewery || '';
+        document.getElementById('input-spec').value = editItem.spec || '';
+        document.getElementById('input-ai-notes').value = editItem.aiNotes || '';
+        document.getElementById('input-memo').value = editItem.memo || '';
+        setRecordLimitedState(!!editItem.isLimited);
+        setRating(editItem.rating || 4);
+        setPhotoPreview(editItem.photo || '');
+      } else {
+        document.getElementById('record-modal-title').innerHTML = `<span class="w-1 h-5 bg-shu rounded-full"></span>一献を記録する`;
+        document.getElementById('edit-record-id').value = '';
+        document.getElementById('input-brand').value = '';
+        document.getElementById('input-kana').value = '';
+        document.getElementById('input-date').value = getTodayString();
+        document.getElementById('input-brewery').value = '';
+        document.getElementById('input-spec').value = '';
+        document.getElementById('input-ai-notes').value = '';
+        document.getElementById('input-memo').value = '';
+        setRecordLimitedState(false);
+        setRating(4);
+        setPhotoPreview('');
+      }
+
+      document.getElementById('ai-status-box').classList.add('hidden');
+      lucide.createIcons();
+    }
+
+    function closeRecordModal() {
+      document.getElementById('record-modal').classList.add('hidden');
+    }
+
+    function setPhotoPreview(dataUrl) {
+      currentPhotoDataUrl = dataUrl;
+      const img = document.getElementById('record-photo-preview');
+      const placeholder = document.getElementById('photo-placeholder-ui');
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+      } else {
+        img.src = '';
+        img.classList.add('hidden');
+        placeholder.classList.remove('hidden');
+      }
+    }
+
+    function toggleRecordLimited() {
+      setRecordLimitedState(!currentRecordLimited);
+    }
+
+    function setRecordLimitedState(isLimited) {
+      currentRecordLimited = isLimited;
+      const card = document.getElementById('limited-toggle-card');
+      const badge = document.getElementById('limited-badge-preview');
+      const pill = document.getElementById('limited-switch-pill');
+      const knob = document.getElementById('limited-switch-knob');
+
+      if (isLimited) {
+        card.className = 'w-full h-14 px-4 rounded-2xl border border-shu bg-shu-light/60 dark:bg-shu-dark/60 flex items-center justify-between transition';
+        badge.className = 'px-2 py-0.5 rounded-xs text-xs font-mincho font-bold bg-shu text-white';
+        pill.className = 'w-12 h-7 rounded-full bg-shu p-1 transition flex items-center';
+        knob.className = 'w-5 h-5 rounded-full bg-white shadow-xs transition-transform translate-x-5';
+      } else {
+        card.className = 'w-full h-14 px-4 rounded-2xl border border-washi-border dark:border-sumi-border bg-washi-card dark:bg-sumi-card flex items-center justify-between transition';
+        badge.className = 'px-2 py-0.5 rounded-xs text-xs font-mincho font-bold bg-washi-subtle dark:bg-sumi-subtle text-washi-stone';
+        pill.className = 'w-12 h-7 rounded-full bg-washi-border dark:bg-sumi-subtle p-1 transition flex items-center';
+        knob.className = 'w-5 h-5 rounded-full bg-white shadow-xs transition-transform translate-x-0';
+      }
+    }
+
+    function setRating(val) {
+      currentRecordRating = val;
+      document.querySelectorAll('.star-btn').forEach(btn => {
+        const btnVal = parseInt(btn.dataset.val, 10);
+        const svg = btn.querySelector('svg');
+        if (btnVal <= val) {
+          btn.classList.add('text-kin', 'dark:text-kin-bright');
+          btn.classList.remove('text-washi-border', 'dark:text-sumi-border');
+          if (svg) svg.setAttribute('fill', 'currentColor');
+        } else {
+          btn.classList.remove('text-kin', 'dark:text-kin-bright');
+          btn.classList.add('text-washi-border', 'dark:text-sumi-border');
+          if (svg) svg.setAttribute('fill', 'none');
+        }
+      });
+    }
+
+    function appendMemoTag(tagText) {
+      const memoEl = document.getElementById('input-memo');
+      const current = memoEl.value.trim();
+      memoEl.value = current ? `${current} / ${tagText}` : tagText;
+    }
+
+    function searchSakeOnWebFromInput(engine) {
+      const brand = document.getElementById('input-brand').value.trim() || '日本酒';
+      if (engine === 'saketime') {
+        window.open(`https://www.google.com/search?q=${encodeURIComponent('site:saketime.jp ' + brand)}`, '_blank', 'noopener,noreferrer');
+      } else {
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(brand + ' 日本酒 特徴 蔵元')}`, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    async function saveRecord() {
+      const brand = document.getElementById('input-brand').value.trim();
+      if (!brand) {
+        showToast('銘柄名を入力してください');
+        document.getElementById('input-brand').focus();
+        return;
+      }
+
+      const editId = document.getElementById('edit-record-id').value;
+      const photoToSave = currentPhotoDataUrl || createLabelSvgDataUrl(
+        brand.slice(0, 3),
+        document.getElementById('input-spec').value.trim() || '日本酒記録',
+        '#263B5E'
+      );
+
+      const existing = editId ? sakeLogs.find(item => item.id === editId) : null;
+      const nowIso = new Date().toISOString();
+      const kanaVal = document.getElementById('input-kana').value.trim();
+      const recordObj = {
+        id: editId || `sake-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        brand: brand,
+        kana: kanaVal,
+        brandKey: computeBrandKey(brand, kanaVal),
+        brewery: document.getElementById('input-brewery').value.trim(),
+        spec: document.getElementById('input-spec').value.trim(),
+        date: document.getElementById('input-date').value || getTodayString(),
+        isLimited: currentRecordLimited,
+        rating: currentRecordRating,
+        aiNotes: document.getElementById('input-ai-notes').value.trim(),
+        memo: document.getElementById('input-memo').value.trim(),
+        photo: photoToSave,
+        createdAt: existing ? (existing.createdAt || nowIso) : nowIso,
+        updatedAt: nowIso,
+        schemaVersion: SCHEMA_VERSION
+      };
+
+      if (editId) {
+        const idx = sakeLogs.findIndex(item => item.id === editId);
+        if (idx !== -1) sakeLogs[idx] = recordObj;
+      } else {
+        sakeLogs.unshift(recordObj);
+      }
+
+      saveLogsToLocalStorage();
+
+      let folderSaved = false;
+      if (appSettings.storageMode === 'folder' && selectedDirectoryHandle) {
+        folderSaved = await writeLogsToSelectedFolder(recordObj);
+      }
+
+      closeRecordModal();
+      renderLogList();
+
+      if (folderSaved) {
+        showToast(`「${brand}」をフォルダ「${selectedDirectoryHandle.name}」に保存しました`);
+      } else {
+        showToast(`「${brand}」を酒録に保存しました`);
+      }
+    }
+
+    // =========================================================================
+    // 11. 詳細モーダル
+    // =========================================================================
+    function openDetailModal(id) {
+      const item = sakeLogs.find(x => x.id === id);
+      if (!item) return;
+      currentDetailId = id;
+
+      document.getElementById('detail-photo').src = item.photo;
+      document.getElementById('detail-brand').textContent = item.brand;
+      document.getElementById('detail-brewery').textContent = item.brewery || '蔵元情報なし';
+      document.getElementById('detail-date').textContent = formatJapaneseDate(item.date);
+      document.getElementById('detail-spec').textContent = item.spec || '日本酒';
+      document.getElementById('detail-ai-notes').textContent = item.aiNotes || '特徴メモ未登録';
+      document.getElementById('detail-memo').textContent = item.memo || '（メモなし）';
+
+      document.getElementById('detail-limited-badge').classList.toggle('hidden', !item.isLimited);
+
+      document.getElementById('detail-stars').innerHTML = Array.from({ length: 5 }, (_, i) =>
+        `<span class="text-base ${i < (item.rating || 0) ? 'text-kin dark:text-kin-bright' : 'text-washi-border dark:text-sumi-border'}">★</span>`
+      ).join('');
+
+      const itemKey = item.brandKey || computeBrandKey(item.brand, item.kana);
+      const sameBrandRecords = sakeLogs
+        .filter(x => (x.brandKey || computeBrandKey(x.brand, x.kana)) === itemKey)
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const historyBox = document.getElementById('detail-history-box');
+      if (sameBrandRecords.length > 1) {
+        historyBox.classList.remove('hidden');
+        document.getElementById('detail-brand-count').textContent = sameBrandRecords.length;
+        document.getElementById('detail-history-dates').innerHTML = sameBrandRecords.map(r => `
+          <span class="px-2.5 py-1 rounded-lg text-xs ${r.id === item.id ? 'bg-ai text-white dark:bg-kin-bright dark:text-sumi-bg font-bold' : 'bg-washi-subtle dark:bg-sumi-subtle text-washi-ink dark:text-sumi-ink'}">
+            ${formatJapaneseDate(r.date)}
+          </span>
+        `).join('');
+      } else {
+        historyBox.classList.add('hidden');
+      }
+
+      document.getElementById('detail-google-link').href = `https://www.google.com/search?q=${encodeURIComponent(item.brand + ' ' + (item.brewery || '') + ' 日本酒')}`;
+      document.getElementById('detail-saketime-link').href = `https://www.google.com/search?q=${encodeURIComponent('site:saketime.jp ' + item.brand)}`;
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      currentDetailId = null;
+    }
+
+    function editCurrentDetailRecord() {
+      const item = sakeLogs.find(x => x.id === currentDetailId);
+      if (!item) return;
+      closeDetailModal();
+      openRecordModal(item);
+    }
+
+    async function deleteCurrentDetailRecord() {
+      if (!currentDetailId) return;
+      const target = sakeLogs.find(x => x.id === currentDetailId);
+      sakeLogs = sakeLogs.filter(x => x.id !== currentDetailId);
+      saveLogsToLocalStorage();
+      if (appSettings.storageMode === 'folder' && selectedDirectoryHandle) {
+        await writeLogsToSelectedFolder(null);
+      }
+      closeDetailModal();
+      renderLogList();
+      showToast(`「${target?.brand || '記録'}」を削除しました`);
+    }
+
+    // =========================================================================
+    // 12. 設定モーダル制御
+    // =========================================================================
+    function openSettingsModal() {
+      updateSettingsUI();
+      document.getElementById('settings-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+    }
+
+    function selectStorageMode(mode) {
+      appSettings.storageMode = mode;
+      saveSettingsToStorage();
+      updateSettingsUI();
+    }
+
+    function saveApiKeyFromInput() {
+      const val = document.getElementById('custom-api-key-input').value.trim();
+      appSettings.customApiKey = val;
+      saveSettingsToStorage();
+      updateSettingsUI();
+      showToast(val ? 'Gemini APIキーを保存しました' : 'APIキーをクリアしました');
+    }
+
+    function clearApiKey() {
+      appSettings.customApiKey = '';
+      document.getElementById('custom-api-key-input').value = '';
+      saveSettingsToStorage();
+      updateSettingsUI();
+      showToast('APIキーを削除しました');
+    }
+
+    function updateSettingsUI() {
+      const hasKey = !!(appSettings.customApiKey && appSettings.customApiKey.trim().length > 10);
+      const aiDot = document.getElementById('header-ai-dot');
+      const aiLabel = document.getElementById('header-ai-label');
+      const settingsAiBadge = document.getElementById('settings-ai-badge');
+
+      if (hasKey) {
+        aiDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        aiLabel.textContent = 'AI解析有効';
+        settingsAiBadge.textContent = 'AI＋ネット検索 有効';
+        settingsAiBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold';
+      } else {
+        aiDot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        aiLabel.textContent = 'AI未設定';
+        settingsAiBadge.textContent = '未設定';
+        settingsAiBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold';
+      }
+
+      document.getElementById('custom-api-key-input').value = appSettings.customApiKey || '';
+
+      const folderLabel = document.getElementById('selected-folder-label');
+      const syncBadge = document.getElementById('folder-sync-badge');
+      if (selectedDirectoryHandle) {
+        folderLabel.textContent = selectedDirectoryHandle.name;
+        syncBadge.textContent = '自動同期中';
+        syncBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold shrink-0';
+      } else if (appSettings.customFolderName) {
+        folderLabel.textContent = appSettings.customFolderName;
+        syncBadge.textContent = '指定済';
+        syncBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-ai-light dark:bg-ai-dark text-ai dark:text-sky-300 font-bold shrink-0';
+      } else {
+        folderLabel.textContent = '未選択（下のボタンでフォルダを指定）';
+        syncBadge.textContent = '待機中';
+        syncBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-washi-subtle dark:bg-sumi-subtle text-washi-stone shrink-0';
+      }
+
+      document.querySelectorAll('.storage-option').forEach(el => {
+        const isSelected = el.dataset.mode === appSettings.storageMode;
+        const radio = el.querySelector('.radio-dot');
+        if (isSelected) {
+          el.className = 'p-4 rounded-2xl border border-ai dark:border-kin-bright bg-ai-light/40 dark:bg-kin-bright/10 cursor-pointer transition storage-option';
+          radio.className = 'w-5 h-5 rounded-full border-2 border-ai dark:border-kin-bright flex items-center justify-center radio-dot shrink-0 mt-0.5';
+          radio.innerHTML = '<div class="w-2.5 h-2.5 rounded-full bg-ai dark:bg-kin-bright"></div>';
+        } else {
+          el.className = 'p-4 rounded-2xl border border-washi-border dark:border-sumi-border bg-washi-card dark:bg-sumi-card cursor-pointer transition storage-option';
+          radio.className = 'w-5 h-5 rounded-full border-2 border-washi-border dark:border-sumi-border flex items-center justify-center radio-dot shrink-0 mt-0.5';
+          radio.innerHTML = '';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 13. ユーティリティ
+    // =========================================================================
+    function getTodayString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatJapaneseDate(dateStr) {
+      if (!dateStr) return '日付未設定';
+      const p = dateStr.split('-');
+      return p.length === 3 ? `${p[0]}年${parseInt(p[1], 10)}月${parseInt(p[2], 10)}日` : dateStr;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = message;
+      box.classList.remove('hidden');
+      lucide.createIcons();
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+  </script>
+</body>
+</html>

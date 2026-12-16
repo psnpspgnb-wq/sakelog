@@ -1,0 +1,38 @@
+{
+  "background_color": "#F7F5F0",
+  "description": "日本酒のラベルを撮影して、銘柄・蔵元・味わい・限定ボトルを手軽に記録するスマホ専用PWA",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "./icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "./icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "./icons/icon-maskable-512.png",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "lang": "ja",
+  "name": "SAKElog｜一期一会の酒録帳",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "SAKElog",
+  "start_url": "./",
+  "theme_color": "#F7F5F0"
+}
