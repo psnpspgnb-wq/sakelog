@@ -631,9 +631,9 @@
 
     <!-- モーダル2: 酒ログ詳細ビュー（写真はスクロールし、スリムな固定ヘッダー＋下部アクションだけ残る） -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
-      <div class="w-full max-w-[430px] max-h-[92vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
+      <div class="w-full max-w-[430px] max-h-[94vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
         <!-- スリム固定ヘッダー：銘柄と閉じる・好み度だけ常時表示 -->
-        <div id="detail-header" class="shrink-0 h-[60px] px-3 bg-washi-bg dark:bg-sumi-bg border-b border-washi-border dark:border-sumi-border flex items-center gap-2 transition-shadow">
+        <div id="detail-header" class="shrink-0 h-[56px] px-3 bg-washi-bg dark:bg-sumi-bg border-b border-washi-border dark:border-sumi-border flex items-center gap-2 transition-shadow">
           <button onclick="closeDetailModal()" aria-label="閉じる" class="w-11 h-11 shrink-0 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-ink dark:text-sumi-ink active:scale-95 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
@@ -646,7 +646,7 @@
 
         <div id="detail-scroll" class="overflow-y-auto flex-1" onscroll="onDetailScroll(this)">
           <!-- 写真：スクロールで流れ去る。タップで全画面拡大 -->
-          <button type="button" onclick="openPhotoLightbox()" aria-label="ラベル写真を拡大表示" class="relative block w-full h-52 bg-washi-subtle dark:bg-sumi-subtle shrink-0 cursor-zoom-in">
+          <button type="button" onclick="openPhotoLightbox()" aria-label="ラベル写真を拡大表示" class="relative block w-full h-44 bg-washi-subtle dark:bg-sumi-subtle shrink-0 cursor-zoom-in">
             <img id="detail-photo" src="" alt="酒ラベル" class="w-full h-full object-contain" />
             <span id="detail-limited-badge" class="hidden absolute top-3 left-3 px-3 py-1.5 rounded-xs bg-shu text-white font-mincho text-[13px] font-bold tracking-widest shadow">
               限定ボトル
@@ -659,20 +659,18 @@
 
           <div class="px-6 pt-3">
             <p id="detail-brewery" class="text-[13px] text-washi-stone dark:text-sumi-stone font-medium"></p>
-            <h2 id="detail-brand" class="font-mincho text-[26px] font-bold leading-snug mt-1 tracking-wide text-washi-ink dark:text-sumi-ink"></h2>
+            <h2 id="detail-brand" class="font-mincho text-[24px] font-bold leading-snug mt-0.5 tracking-wide text-washi-ink dark:text-sumi-ink"></h2>
+            <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-washi-stone dark:text-sumi-stone">
+              <i data-lucide="calendar" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              <span id="detail-date" class="font-bold text-washi-ink dark:text-sumi-ink"></span>
+              <span id="detail-spec" class="px-2.5 py-0.5 rounded-md bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink"></span>
+              <span id="detail-stars" class="hidden"></span>
+            </div>
           </div>
 
-          <div class="px-6 pb-6 pt-2 space-y-5">
-            <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-washi-border dark:border-sumi-border">
-              <div class="flex items-center gap-2 text-xs text-washi-stone dark:text-sumi-stone">
-                <i data-lucide="calendar" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
-                <span id="detail-date" class="font-bold text-washi-ink dark:text-sumi-ink"></span>
-                <span id="detail-spec" class="px-2.5 py-0.5 rounded-md bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink"></span>
-              </div>
-              <div id="detail-stars" class="hidden"></div>
-            </div>
+          <div class="px-6 pb-6 pt-3 space-y-5">
 
-            <div id="detail-taste-box" class="bg-washi-card dark:bg-sumi-card rounded-2xl px-4 py-3 border border-washi-border dark:border-sumi-border">
+            <div id="detail-taste-box" class="bg-washi-card dark:bg-sumi-card rounded-2xl px-4 py-2.5 border border-washi-border dark:border-sumi-border">
               <p class="text-xs font-mincho font-bold text-ai dark:text-kin-bright flex items-center gap-1.5 mb-1">
                 <i data-lucide="radar" class="w-3.5 h-3.5"></i>
                 味わいチャート
@@ -680,7 +678,7 @@
               </p>
               <div id="detail-taste-chart" class="flex justify-center py-1"></div>
               <p id="detail-taste-summary" class="text-center text-[15px] font-mincho font-bold text-washi-ink dark:text-sumi-ink leading-relaxed"></p>
-              <div id="detail-taste-chips" class="flex flex-wrap justify-center gap-1.5 mt-2.5"></div>
+              <div id="detail-taste-chips" class="flex flex-wrap justify-center gap-1.5 mt-2"></div>
             </div>
 
             <button
@@ -905,7 +903,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.3.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.3.2｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1289,7 +1287,7 @@
       return top.map(x => phrases[x.key]).join('、') + '味わい';
     }
     function buildRadarSvg(taste) {
-      const size = 204, cx = 102, cy = 99, R = 66;
+      const size = 192, cx = 96, cy = 93, R = 62;
       const pt = (i, v) => {
         const ang = (-90 + i * 72) * Math.PI / 180;
         const r = R * v / 5;
