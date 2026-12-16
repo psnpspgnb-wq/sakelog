@@ -629,89 +629,107 @@
       </div>
     </div>
 
-    <!-- モーダル2: 酒ログ詳細ビュー -->
+    <!-- モーダル2: 酒ログ詳細ビュー（写真はスクロールし、スリムな固定ヘッダー＋下部アクションだけ残る） -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
       <div class="w-full max-w-[430px] max-h-[92vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
-        <div class="relative h-60 bg-washi-subtle dark:bg-sumi-subtle shrink-0">
-          <img id="detail-photo" src="" alt="酒ラベル" class="w-full h-full object-contain" />
-          <button onclick="closeDetailModal()" aria-label="閉じる" class="absolute top-4 right-4 w-[52px] h-[52px] rounded-full bg-white/90 dark:bg-sumi-card/90 text-washi-ink dark:text-sumi-ink flex items-center justify-center shadow-md">
+        <!-- スリム固定ヘッダー：銘柄と閉じる・好み度だけ常時表示 -->
+        <div id="detail-header" class="shrink-0 h-[60px] px-3 bg-washi-bg dark:bg-sumi-bg border-b border-washi-border dark:border-sumi-border flex items-center gap-2 transition-shadow">
+          <button onclick="closeDetailModal()" aria-label="閉じる" class="w-11 h-11 shrink-0 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-ink dark:text-sumi-ink active:scale-95 transition">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
-          <div id="detail-limited-badge" class="hidden absolute top-4 left-4 px-3 py-1.5 rounded-xs bg-shu text-white font-mincho text-[13px] font-bold tracking-widest shadow">
-            限定ボトル
+          <div class="flex-1 min-w-0 flex items-center gap-2">
+            <span id="detail-header-brand" class="font-mincho text-[17px] font-bold text-washi-ink dark:text-sumi-ink truncate"></span>
+            <span id="detail-header-limited" class="hidden shrink-0 px-2 py-0.5 rounded-xs bg-shu text-white font-mincho text-[11px] font-bold tracking-widest">限定</span>
           </div>
-        </div>
-        <div class="px-6 pt-4 shrink-0">
-          <p id="detail-brewery" class="text-[13px] text-washi-stone dark:text-sumi-stone font-medium"></p>
-          <h2 id="detail-brand" class="font-mincho text-[26px] font-bold leading-snug mt-1 tracking-wide text-washi-ink dark:text-sumi-ink"></h2>
+          <div id="detail-header-stars" class="shrink-0 flex items-center gap-0.5 text-kin dark:text-kin-bright"></div>
         </div>
 
-        <div id="detail-scroll" class="p-6 overflow-y-auto space-y-5 flex-1">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-washi-border dark:border-sumi-border">
-            <div class="flex items-center gap-2 text-xs text-washi-stone dark:text-sumi-stone">
-              <i data-lucide="calendar" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
-              <span id="detail-date" class="font-bold text-washi-ink dark:text-sumi-ink"></span>
-              <span id="detail-spec" class="px-2.5 py-0.5 rounded-md bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink"></span>
-            </div>
-            <div id="detail-stars" class="flex items-center gap-0.5 text-kin dark:text-kin-bright"></div>
-          </div>
-
-          <div id="detail-taste-box" class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
-            <p class="text-xs font-mincho font-bold text-ai dark:text-kin-bright flex items-center gap-1.5 mb-1">
-              <i data-lucide="radar" class="w-3.5 h-3.5"></i>
-              味わいチャート
-              <span id="detail-taste-source" class="text-[11px] font-normal text-washi-stone dark:text-sumi-stone"></span>
-            </p>
-            <div id="detail-taste-chart" class="flex justify-center py-1"></div>
-            <p id="detail-taste-summary" class="text-center text-[15px] font-mincho font-bold text-washi-ink dark:text-sumi-ink leading-relaxed"></p>
-            <div id="detail-taste-chips" class="flex flex-wrap justify-center gap-1.5 mt-2.5"></div>
-          </div>
-
-          <button
-            type="button"
-            onclick="shareRecordToLine(currentDetailId)"
-            class="w-full h-14 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-[15px] flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] transition"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2C6.48 2 2 5.58 2 10c0 3.95 3.55 7.26 8.35 7.89.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.88-3.46 8.02-5.93C21.37 13.3 22 11.73 22 10c0-4.42-4.48-8-10-8zm-3.85 10.6H6.1c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v3.7h1.55c.28 0 .5.22.5.5s-.22.5-.5.5zm1.73-.5c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm4.32 0c0 .22-.14.41-.35.48-.05.01-.1.02-.15.02-.16 0-.31-.08-.4-.21l-2.16-2.94v2.65c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.22.14-.41.35-.48.21-.07.44.01.56.19l2.15 2.93V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm3.45-2.6c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55c.28 0 .5.22.5.5s-.22.5-.5.5H15.6c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5h2.05c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55z"/>
-            </svg>
-            <span>この酒録をLINEに投稿する</span>
+        <div id="detail-scroll" class="overflow-y-auto flex-1" onscroll="onDetailScroll(this)">
+          <!-- 写真：スクロールで流れ去る。タップで全画面拡大 -->
+          <button type="button" onclick="openPhotoLightbox()" aria-label="ラベル写真を拡大表示" class="relative block w-full h-60 bg-washi-subtle dark:bg-sumi-subtle shrink-0 cursor-zoom-in">
+            <img id="detail-photo" src="" alt="酒ラベル" class="w-full h-full object-contain" />
+            <span id="detail-limited-badge" class="hidden absolute top-3 left-3 px-3 py-1.5 rounded-xs bg-shu text-white font-mincho text-[13px] font-bold tracking-widest shadow">
+              限定ボトル
+            </span>
+            <span class="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-full bg-black/55 text-white text-[11px] font-bold flex items-center gap-1">
+              <i data-lucide="expand" class="w-3.5 h-3.5"></i>
+              タップで拡大
+            </span>
           </button>
 
-          <div id="detail-history-box" class="hidden bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
-            <p class="text-xs font-mincho font-bold text-ai dark:text-kin-bright flex items-center gap-1.5 mb-2">
-              <i data-lucide="history" class="w-3.5 h-3.5"></i>
-              この銘柄の飲酒履歴（計 <span id="detail-brand-count">1</span> 回）
-            </p>
-            <div id="detail-history-dates" class="flex flex-wrap gap-1.5"></div>
+          <div class="px-6 pt-4">
+            <p id="detail-brewery" class="text-[13px] text-washi-stone dark:text-sumi-stone font-medium"></p>
+            <h2 id="detail-brand" class="font-mincho text-[26px] font-bold leading-snug mt-1 tracking-wide text-washi-ink dark:text-sumi-ink"></h2>
           </div>
 
-          <div class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
-            <p class="text-xs font-mincho font-bold text-kin dark:text-kin-bright flex items-center gap-1.5 mb-2">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              お酒の特徴・味わい要約
-            </p>
-            <p id="detail-ai-notes" class="text-[15px] text-washi-ink dark:text-sumi-ink leading-relaxed whitespace-pre-line"></p>
-          </div>
+          <div class="px-6 pb-6 pt-3 space-y-5">
+            <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-washi-border dark:border-sumi-border">
+              <div class="flex items-center gap-2 text-xs text-washi-stone dark:text-sumi-stone">
+                <i data-lucide="calendar" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+                <span id="detail-date" class="font-bold text-washi-ink dark:text-sumi-ink"></span>
+                <span id="detail-spec" class="px-2.5 py-0.5 rounded-md bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink"></span>
+              </div>
+              <div id="detail-stars" class="hidden"></div>
+            </div>
 
-          <div class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
-            <p class="text-xs font-mincho font-bold text-washi-stone dark:text-sumi-stone mb-1.5">パーソナルメモ</p>
-            <p id="detail-memo" class="text-[15px] text-washi-ink dark:text-sumi-ink leading-relaxed whitespace-pre-line"></p>
-          </div>
+            <div id="detail-taste-box" class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+              <p class="text-xs font-mincho font-bold text-ai dark:text-kin-bright flex items-center gap-1.5 mb-1">
+                <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+                味わいチャート
+                <span id="detail-taste-source" class="text-[11px] font-normal text-washi-stone dark:text-sumi-stone"></span>
+              </p>
+              <div id="detail-taste-chart" class="flex justify-center py-1"></div>
+              <p id="detail-taste-summary" class="text-center text-[15px] font-mincho font-bold text-washi-ink dark:text-sumi-ink leading-relaxed"></p>
+              <div id="detail-taste-chips" class="flex flex-wrap justify-center gap-1.5 mt-2.5"></div>
+            </div>
 
-          <div class="grid grid-cols-2 gap-3 pt-1">
-            <a id="detail-google-link" href="#" target="_blank" rel="noopener noreferrer" class="h-14 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center gap-1.5 text-sm font-bold text-washi-ink dark:text-sumi-ink hover:border-ai transition">
-              <i data-lucide="search" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
-              <span>Googleで調べる</span>
-            </a>
-            <a id="detail-saketime-link" href="#" target="_blank" rel="noopener noreferrer" class="h-14 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center gap-1.5 text-sm font-bold text-washi-ink dark:text-sumi-ink hover:border-shu transition">
-              <i data-lucide="book-open" class="w-4 h-4 text-shu"></i>
-              <span>SAKETIMEで検索</span>
-            </a>
+            <button
+              type="button"
+              onclick="shareRecordToLine(currentDetailId)"
+              class="w-full h-14 rounded-2xl bg-[#06C755] hover:bg-[#05b34c] text-white font-bold text-[15px] flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] transition"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 5.58 2 10c0 3.95 3.55 7.26 8.35 7.89.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.88-3.46 8.02-5.93C21.37 13.3 22 11.73 22 10c0-4.42-4.48-8-10-8zm-3.85 10.6H6.1c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v3.7h1.55c.28 0 .5.22.5.5s-.22.5-.5.5zm1.73-.5c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm4.32 0c0 .22-.14.41-.35.48-.05.01-.1.02-.15.02-.16 0-.31-.08-.4-.21l-2.16-2.94v2.65c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.22.14-.41.35-.48.21-.07.44.01.56.19l2.15 2.93V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm3.45-2.6c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55c.28 0 .5.22.5.5s-.22.5-.5.5H15.6c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5h2.05c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55z"/>
+              </svg>
+              <span>この酒録をLINEに投稿する</span>
+            </button>
+
+            <div id="detail-history-box" class="hidden bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+              <p class="text-xs font-mincho font-bold text-ai dark:text-kin-bright flex items-center gap-1.5 mb-2">
+                <i data-lucide="history" class="w-3.5 h-3.5"></i>
+                この銘柄の飲酒履歴（計 <span id="detail-brand-count">1</span> 回）
+              </p>
+              <div id="detail-history-dates" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+              <p class="text-xs font-mincho font-bold text-kin dark:text-kin-bright flex items-center gap-1.5 mb-2">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                お酒の特徴・味わい要約
+              </p>
+              <p id="detail-ai-notes" class="text-[15px] text-washi-ink dark:text-sumi-ink leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <div class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+              <p class="text-xs font-mincho font-bold text-washi-stone dark:text-sumi-stone mb-1.5">パーソナルメモ</p>
+              <p id="detail-memo" class="text-[15px] text-washi-ink dark:text-sumi-ink leading-relaxed whitespace-pre-line"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <a id="detail-google-link" href="#" target="_blank" rel="noopener noreferrer" class="h-14 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center gap-1.5 text-sm font-bold text-washi-ink dark:text-sumi-ink hover:border-ai transition">
+                <i data-lucide="search" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+                <span>Googleで調べる</span>
+              </a>
+              <a id="detail-saketime-link" href="#" target="_blank" rel="noopener noreferrer" class="h-14 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center gap-1.5 text-sm font-bold text-washi-ink dark:text-sumi-ink hover:border-shu transition">
+                <i data-lucide="book-open" class="w-4 h-4 text-shu"></i>
+                <span>SAKETIMEで検索</span>
+              </a>
+            </div>
           </div>
         </div>
 
-        <div class="p-5 bg-washi-card dark:bg-sumi-card border-t border-washi-border dark:border-sumi-border flex items-center gap-3 shrink-0">
+        <!-- 下部アクション：親指ゾーンに固定（編集が主役、削除は確認＋取り消し付き） -->
+        <div class="shrink-0 px-4 pt-3 bg-washi-card dark:bg-sumi-card border-t border-washi-border dark:border-sumi-border flex items-center gap-3" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))">
           <button onclick="requestDeleteCurrentDetailRecord()" class="h-14 px-5 rounded-xl bg-shu-light dark:bg-shu-dark text-shu dark:text-[#E88A76] text-sm font-bold flex items-center justify-center gap-1.5">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             <span>削除</span>
@@ -722,6 +740,15 @@
           </button>
         </div>
       </div>
+    </div>
+
+    <!-- ラベル写真の全画面拡大 -->
+    <div id="photo-lightbox" class="fixed inset-0 z-[70] hidden bg-black/95 flex items-center justify-center" onclick="closePhotoLightbox()">
+      <img id="lightbox-photo" src="" alt="酒ラベル（拡大）" class="max-w-full max-h-full object-contain" />
+      <button type="button" aria-label="拡大表示を閉じる" class="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+      <p class="absolute bottom-5 left-0 right-0 text-center text-white/70 text-xs">タップで閉じる</p>
     </div>
 
     <!-- モーダル3: AI設定 ＆ 保存フォルダ選択 -->
@@ -878,7 +905,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.2.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.3.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2376,6 +2403,11 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       document.getElementById('detail-memo').textContent = item.memo || '（メモなし）';
 
       document.getElementById('detail-limited-badge').classList.toggle('hidden', !item.isLimited);
+      document.getElementById('detail-header-brand').textContent = item.brand;
+      document.getElementById('detail-header-limited').classList.toggle('hidden', !item.isLimited);
+      document.getElementById('detail-header-stars').innerHTML = Array.from({ length: 5 }, (_, i) =>
+        `<span class="text-sm ${i < (item.rating || 0) ? 'text-kin dark:text-kin-bright' : 'text-washi-border dark:text-sumi-border'}">★</span>`
+      ).join('');
 
       const tasteInfo = getRecordTaste(item);
       const tasteChartEl = document.getElementById('detail-taste-chart');
@@ -2423,11 +2455,25 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
 
       document.getElementById('detail-modal').classList.remove('hidden');
       const ds = document.getElementById('detail-scroll');
-      if (ds) ds.scrollTop = 0;
+      if (ds) { ds.scrollTop = 0; onDetailScroll(ds); }
       updateBodyScrollLock();
       lucide.createIcons();
     }
 
+    function onDetailScroll(el) {
+      const header = document.getElementById('detail-header');
+      if (header) header.classList.toggle('shadow-md', el.scrollTop > 8);
+    }
+    function openPhotoLightbox() {
+      const item = sakeLogs.find(x => x.id === currentDetailId);
+      if (!item || !item.photo) return;
+      document.getElementById('lightbox-photo').src = item.photo;
+      document.getElementById('photo-lightbox').classList.remove('hidden');
+      lucide.createIcons();
+    }
+    function closePhotoLightbox() {
+      document.getElementById('photo-lightbox').classList.add('hidden');
+    }
     function closeDetailModal() {
       document.getElementById('detail-modal').classList.add('hidden');
       currentDetailId = null;
