@@ -122,6 +122,8 @@
     }
     .safe-bottom { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
     details > summary { list-style: none; cursor: pointer; }
+    ::placeholder { color: #8A857B; opacity: 1; }
+    .dark ::placeholder { color: #A39C90; opacity: 1; }
     details > summary::-webkit-details-marker { display: none; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -212,7 +214,7 @@
                 酒録
               </span>
             </div>
-            <p class="text-[11px] font-mincho text-washi-stone dark:text-sumi-stone tracking-[0.16em] mt-1">
+            <p class="text-xs font-mincho text-washi-stone dark:text-sumi-stone tracking-[0.16em] mt-1">
               一期一会の味わい帖
             </p>
           </div>
@@ -223,7 +225,7 @@
           <button
             onclick="toggleThemeMode()"
             id="theme-toggle-btn"
-            class="w-12 h-12 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center text-washi-ink dark:text-sumi-ink hover:border-kin active:scale-95 transition" aria-label="白モードと黒モードを切り替える"
+            class="w-[52px] h-[52px] rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center text-washi-ink dark:text-sumi-ink hover:border-kin active:scale-95 transition" aria-label="白モードと黒モードを切り替える"
             title="白モード / 黒モード切替"
           >
             <i id="theme-icon" data-lucide="moon" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
@@ -231,11 +233,11 @@
 
           <button
             onclick="openSettingsModal()"
-            class="h-12 px-3.5 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center gap-2 hover:border-kin active:scale-95 transition"
+            class="h-[52px] px-3.5 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center gap-2 hover:border-kin active:scale-95 transition"
             aria-label="保存フォルダとAI設定"
           >
             <span id="header-ai-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-            <span id="header-ai-label" class="text-xs font-medium text-washi-ink dark:text-sumi-ink max-w-[82px] truncate">
+            <span id="header-ai-label" class="text-[13px] font-bold text-washi-ink dark:text-sumi-ink max-w-[82px] truncate">
               AI未設定
             </span>
             <i data-lucide="settings-2" class="w-4 h-4 text-washi-stone dark:text-sumi-stone"></i>
@@ -263,10 +265,10 @@
         <button
           id="filter-limited-btn"
           onclick="toggleLimitedFilter()"
-          class="shrink-0 h-11 px-4 rounded-xl text-[13px] font-medium border transition flex items-center gap-1.5 bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
+          class="shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-medium border transition flex items-center gap-1.5 bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
         >
           <span class="w-2 h-2 rounded-full bg-shu"></span>
-          <span>限定ボトルのみ</span>
+          <span>限定のみ</span>
         </button>
 
         <div class="h-4 w-[1px] bg-washi-border dark:bg-sumi-border shrink-0 mx-0.5"></div>
@@ -274,21 +276,21 @@
         <button
           onclick="setSortMode('date')"
           id="sort-date-btn"
-          class="shrink-0 h-11 px-4 rounded-xl text-[13px] font-bold border transition bg-ai text-white border-ai dark:bg-kin-bright/20 dark:text-kin-bright dark:border-kin-bright"
+          class="shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-bold border transition bg-ai text-white border-ai dark:bg-kin-bright/20 dark:text-kin-bright dark:border-kin-bright"
         >
           日付順
         </button>
         <button
           onclick="setSortMode('brand')"
           id="sort-brand-btn"
-          class="shrink-0 h-11 px-4 rounded-xl text-[13px] font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
+          class="shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
         >
-          銘柄順（あいうえお）
+          銘柄順
         </button>
         <button
           onclick="setSortMode('rating')"
           id="sort-rating-btn"
-          class="shrink-0 h-11 px-4 rounded-xl text-[13px] font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
+          class="shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone"
         >
           評価順
         </button>
@@ -410,17 +412,17 @@
             <span class="w-1 h-5 bg-shu rounded-full"></span>
             一献を記録する
           </h2>
-          <button onclick="requestCloseRecordModal()" aria-label="閉じる" class="w-12 h-12 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-stone dark:text-sumi-stone hover:text-washi-ink">
+          <button onclick="requestCloseRecordModal()" aria-label="閉じる" class="w-[52px] h-[52px] rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-stone dark:text-sumi-stone hover:text-washi-ink">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <div id="record-scroll" class="p-6 overflow-y-auto space-y-6 flex-1">
           <input type="hidden" id="edit-record-id" value="" />
 
           <!-- 1. 写真エリア ＆ カメラ起動 -->
           <div class="space-y-3">
-            <div id="photo-preview-box" class="relative w-full h-60 rounded-2xl bg-washi-subtle dark:bg-sumi-subtle border border-washi-border dark:border-sumi-border flex flex-col items-center justify-center overflow-hidden">
+            <div id="photo-preview-box" class="relative w-full h-44 rounded-2xl bg-washi-subtle dark:bg-sumi-subtle border border-washi-border dark:border-sumi-border flex flex-col items-center justify-center overflow-hidden transition-all">
               <img id="record-photo-preview" src="" alt="ラベル写真" class="hidden w-full h-full object-contain" />
               <div id="photo-placeholder-ui" class="text-center px-6">
                 <div class="w-12 h-12 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center mx-auto mb-2.5">
@@ -558,7 +560,7 @@
               <div class="grid grid-cols-2 gap-3">
                 <div>
                   <label class="block text-[13px] font-mincho text-washi-stone dark:text-sumi-stone mb-1.5">蔵元・産地</label>
-                  <input type="text" id="input-brewery" placeholder="例：花泉酒造（福島）" autocomplete="off" class="w-full h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none" />
+                  <input type="text" id="input-brewery" placeholder="例：花泉酒造" autocomplete="off" class="w-full h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none" />
                 </div>
                 <div>
                   <label class="block text-[13px] font-mincho text-washi-stone dark:text-sumi-stone mb-1.5">特定名称・製法</label>
@@ -602,7 +604,7 @@
       <div class="w-full max-w-[430px] max-h-[92vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
         <div class="relative h-72 bg-washi-subtle dark:bg-sumi-subtle shrink-0">
           <img id="detail-photo" src="" alt="酒ラベル" class="w-full h-full object-contain" />
-          <button onclick="closeDetailModal()" aria-label="閉じる" class="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/90 dark:bg-sumi-card/90 text-washi-ink dark:text-sumi-ink flex items-center justify-center shadow-md">
+          <button onclick="closeDetailModal()" aria-label="閉じる" class="absolute top-4 right-4 w-[52px] h-[52px] rounded-full bg-white/90 dark:bg-sumi-card/90 text-washi-ink dark:text-sumi-ink flex items-center justify-center shadow-md">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
           <div id="detail-limited-badge" class="hidden absolute top-4 left-4 px-3 py-1.5 rounded-xs bg-shu text-white font-mincho text-[13px] font-bold tracking-widest shadow">
@@ -614,7 +616,7 @@
           <h2 id="detail-brand" class="font-mincho text-[26px] font-bold leading-snug mt-1 tracking-wide text-washi-ink dark:text-sumi-ink"></h2>
         </div>
 
-        <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <div id="detail-scroll" class="p-6 overflow-y-auto space-y-5 flex-1">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-washi-border dark:border-sumi-border">
             <div class="flex items-center gap-2 text-xs text-washi-stone dark:text-sumi-stone">
               <i data-lucide="calendar" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
@@ -689,12 +691,12 @@
             <i data-lucide="settings-2" class="w-5 h-5 text-ai dark:text-kin-bright"></i>
             AI解析・保存フォルダ設定
           </h2>
-          <button onclick="closeSettingsModal()" aria-label="閉じる" class="w-12 h-12 rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-stone dark:text-sumi-stone">
+          <button onclick="closeSettingsModal()" aria-label="閉じる" class="w-[52px] h-[52px] rounded-full bg-washi-subtle dark:bg-sumi-subtle flex items-center justify-center text-washi-stone dark:text-sumi-stone">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
 
-        <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        <div id="settings-scroll" class="p-6 overflow-y-auto space-y-6 flex-1">
           <!-- 1. AI解析・インターネット検索設定（最重要） -->
           <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-kin/50 dark:border-kin-bright/50 space-y-3">
             <div class="flex items-center justify-between">
@@ -835,7 +837,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.1.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.1.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -848,7 +850,7 @@
     </div>
 
     <!-- トースト通知（親指ゾーンの上） -->
-    <div id="toast-box" class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[80] hidden w-[calc(100%-40px)] max-w-[390px] px-5 py-4 rounded-2xl bg-washi-ink dark:bg-sumi-card text-white dark:text-sumi-ink border border-washi-border dark:border-kin-bright/50 shadow-xl text-sm font-bold items-center gap-3 animate-in">
+    <div id="toast-box" class="fixed bottom-28 left-0 right-0 mx-auto z-[80] hidden w-[calc(100%-40px)] max-w-[390px] px-5 py-4 rounded-2xl bg-washi-ink dark:bg-sumi-card text-white dark:text-sumi-ink border border-washi-border dark:border-kin-bright/50 shadow-xl text-sm font-bold items-center gap-3 animate-in">
       <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
       <span id="toast-text" class="flex-1 leading-snug">保存しました</span>
       <button type="button" id="toast-action" class="hidden shrink-0 h-11 px-4 rounded-xl bg-white/15 dark:bg-white/10 text-sm font-bold">元に戻す</button>
@@ -1769,9 +1771,9 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       onlyLimited = !onlyLimited;
       const btn = document.getElementById('filter-limited-btn');
       if (onlyLimited) {
-        btn.className = 'shrink-0 h-11 px-4 rounded-xl text-[13px] font-bold border transition flex items-center gap-1.5 bg-shu-light dark:bg-shu-dark border-shu text-shu';
+        btn.className = 'shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-bold border transition flex items-center gap-1.5 bg-shu-light dark:bg-shu-dark border-shu text-shu';
       } else {
-        btn.className = 'shrink-0 h-11 px-4 rounded-xl text-[13px] font-medium border transition flex items-center gap-1.5 bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone';
+        btn.className = 'shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-medium border transition flex items-center gap-1.5 bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone';
       }
       renderLogList();
     }
@@ -1788,9 +1790,9 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       modes.forEach(m => {
         const btn = document.getElementById(`sort-${m}-btn`);
         if (m === mode) {
-          btn.className = 'shrink-0 h-11 px-4 rounded-xl text-[13px] font-bold border transition bg-ai text-white border-ai dark:bg-kin-bright/20 dark:text-kin-bright dark:border-kin-bright';
+          btn.className = 'shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-bold border transition bg-ai text-white border-ai dark:bg-kin-bright/20 dark:text-kin-bright dark:border-kin-bright';
         } else {
-          btn.className = 'shrink-0 h-11 px-4 rounded-xl text-[13px] font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone';
+          btn.className = 'shrink-0 h-12 px-3.5 rounded-xl text-[13px] font-medium border transition bg-washi-card dark:bg-sumi-card border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone';
         }
       });
 
@@ -1916,11 +1918,11 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
               </div>
 
               <div class="mt-2">
-                <p class="text-[13px] text-washi-stone dark:text-sumi-stone line-clamp-2 leading-relaxed">
+                <p class="text-sm text-washi-stone dark:text-sumi-stone line-clamp-2 leading-relaxed">
                   ${escapeHtml(item.memo || item.aiNotes || '')}
                 </p>
                 <div class="flex items-center justify-between mt-2.5">
-                  <span class="text-[11px] px-2.5 py-1 rounded-md bg-washi-subtle dark:bg-sumi-subtle text-washi-ink dark:text-sumi-ink truncate max-w-[150px]">
+                  <span class="text-xs px-2.5 py-1 rounded-md bg-washi-subtle dark:bg-sumi-subtle text-washi-ink dark:text-sumi-ink truncate max-w-[150px]">
                     ${escapeHtml(item.spec || '日本酒')}
                   </span>
                   <div class="text-sm tracking-tighter">${starsHtml}</div>
@@ -2002,6 +2004,8 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       const detailsEl = document.getElementById('record-details');
       if (detailsEl) detailsEl.open = !!editItem;
       syncMemoTagStates();
+      const rs = document.getElementById('record-scroll');
+      if (rs) rs.scrollTop = 0;
       recordFormSnapshot = snapshotRecordForm();
       lucide.createIcons();
     }
@@ -2016,14 +2020,17 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       currentPhotoDataUrl = dataUrl;
       const img = document.getElementById('record-photo-preview');
       const placeholder = document.getElementById('photo-placeholder-ui');
+      const box = document.getElementById('photo-preview-box');
       if (dataUrl) {
         img.src = dataUrl;
         img.classList.remove('hidden');
         placeholder.classList.add('hidden');
+        box.classList.remove('h-44'); box.classList.add('h-64');
       } else {
         img.src = '';
         img.classList.add('hidden');
         placeholder.classList.remove('hidden');
+        box.classList.remove('h-64'); box.classList.add('h-44');
       }
     }
 
@@ -2212,6 +2219,8 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       document.getElementById('detail-saketime-link').href = `https://www.google.com/search?q=${encodeURIComponent('site:saketime.jp ' + item.brand)}`;
 
       document.getElementById('detail-modal').classList.remove('hidden');
+      const ds = document.getElementById('detail-scroll');
+      if (ds) ds.scrollTop = 0;
       updateBodyScrollLock();
       lucide.createIcons();
     }
@@ -2269,6 +2278,8 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
     function openSettingsModal() {
       updateSettingsUI();
       document.getElementById('settings-modal').classList.remove('hidden');
+      const ss = document.getElementById('settings-scroll');
+      if (ss) ss.scrollTop = 0;
       updateBodyScrollLock();
       lucide.createIcons();
     }
