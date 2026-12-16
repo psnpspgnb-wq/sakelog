@@ -632,7 +632,7 @@
     <!-- モーダル2: 酒ログ詳細ビュー -->
     <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
       <div class="w-full max-w-[430px] max-h-[92vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
-        <div class="relative h-72 bg-washi-subtle dark:bg-sumi-subtle shrink-0">
+        <div class="relative h-60 bg-washi-subtle dark:bg-sumi-subtle shrink-0">
           <img id="detail-photo" src="" alt="酒ラベル" class="w-full h-full object-contain" />
           <button onclick="closeDetailModal()" aria-label="閉じる" class="absolute top-4 right-4 w-[52px] h-[52px] rounded-full bg-white/90 dark:bg-sumi-card/90 text-washi-ink dark:text-sumi-ink flex items-center justify-center shadow-md">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -878,7 +878,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.2.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.2.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1062,6 +1062,10 @@
       splashTimeoutId = setTimeout(() => {
         hideSplashScreen();
       }, 1400);
+      setTimeout(() => {
+        const s = document.getElementById('splash-screen');
+        if (s && !s.classList.contains('hidden')) { s.style.pointerEvents = 'none'; s.classList.add('hidden'); }
+      }, 3500);
     });
 
     function hideSplashScreen() {
@@ -1071,6 +1075,7 @@
       }
       const splash = document.getElementById('splash-screen');
       if (!splash || splash.classList.contains('hidden')) return;
+      splash.style.pointerEvents = 'none';
       splash.style.opacity = '0';
       setTimeout(() => splash.classList.add('hidden'), 650);
     }
@@ -1079,6 +1084,7 @@
       const splash = document.getElementById('splash-screen');
       if (!splash) return;
       splash.classList.remove('hidden');
+      splash.style.pointerEvents = '';
       requestAnimationFrame(() => splash.style.opacity = '1');
       if (splashTimeoutId) clearTimeout(splashTimeoutId);
       splashTimeoutId = setTimeout(() => hideSplashScreen(), 2200);
@@ -1246,8 +1252,8 @@
     }
     function tasteSummaryText(taste) {
       const phrases = {
-        sweet: '甘みが豊か', acidity: '酸味が爽やか', umami: '旨みがしっかり',
-        aroma: '香りが華やか', finish: 'キレがよい'
+        sweet: '甘み豊かな', acidity: '酸味爽やかな', umami: '旨みしっかりした',
+        aroma: '香り華やかな', finish: 'キレのよい'
       };
       const sorted = TASTE_AXES.map(a => ({ key: a.key, v: taste[a.key] || 3 })).sort((x, y) => y.v - x.v);
       if (sorted[0].v <= 2) return '淡麗で軽やかな味わい';
@@ -1256,7 +1262,7 @@
       return top.map(x => phrases[x.key]).join('、') + '味わい';
     }
     function buildRadarSvg(taste) {
-      const size = 230, cx = 115, cy = 112, R = 76;
+      const size = 220, cx = 110, cy = 107, R = 72;
       const pt = (i, v) => {
         const ang = (-90 + i * 72) * Math.PI / 180;
         const r = R * v / 5;
@@ -2158,7 +2164,7 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
         document.getElementById('input-memo').value = editItem.memo || '';
         setRecordLimitedState(!!editItem.isLimited);
         setRating(editItem.rating || 4);
-        setTasteSliders(editItem.taste || null);
+        setTasteSliders(editItem.taste || estimateTasteFromText(`${editItem.aiNotes || ''} ${editItem.memo || ''}`));
         setPhotoPreview(editItem.photo || '');
       } else {
         document.getElementById('record-modal-title').innerHTML = `<span class="w-1 h-5 bg-shu rounded-full"></span>一献を記録する`;
