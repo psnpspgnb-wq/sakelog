@@ -10,6 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="description" content="日本酒のラベルを撮影して、銘柄・蔵元・味わい・限定ボトルを手軽に記録するスマホ専用PWA「SAKElog｜一期一会の酒録帳」" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>SAKElog｜一期一会の酒録帳</title>
@@ -122,6 +123,18 @@
     }
     .safe-bottom { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
     details > summary { list-style: none; cursor: pointer; }
+    .taste-grid { fill: none; stroke: #B9B2A4; stroke-opacity: 0.55; stroke-width: 1; }
+    .dark .taste-grid { stroke: #55524B; }
+    .taste-axis { stroke: #B9B2A4; stroke-opacity: 0.55; stroke-width: 1; }
+    .dark .taste-axis { stroke: #55524B; }
+    .taste-poly { fill: #263B5E; fill-opacity: 0.22; stroke: #263B5E; stroke-width: 2; stroke-linejoin: round; }
+    .dark .taste-poly { fill: #D4AF37; fill-opacity: 0.22; stroke: #D4AF37; }
+    .taste-dot { fill: #263B5E; }
+    .dark .taste-dot { fill: #D4AF37; }
+    .taste-label { fill: #1C1B18; font-size: 13px; font-weight: 700; font-family: 'Shippori Mincho', serif; }
+    .dark .taste-label { fill: #F4F1EA; }
+    input[type="range"].taste-range { accent-color: #263B5E; }
+    .dark input[type="range"].taste-range { accent-color: #D4AF37; }
     ::placeholder { color: #8A857B; opacity: 1; }
     .dark ::placeholder { color: #A39C90; opacity: 1; }
     details > summary::-webkit-details-marker { display: none; }
@@ -150,29 +163,11 @@
         <div class="flex flex-col items-center splash-emblem-enter">
           <div class="w-44 h-44 rounded-full bg-[#FFFFFF] border border-[#1C1B18]/15 shadow-xs flex items-center justify-center relative">
             <div class="w-[162px] h-[162px] rounded-full border border-[#1C1B18]/10 flex items-center justify-center">
-              <svg width="118" height="118" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="60" y1="6" x2="60" y2="21" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M47 23 L60 15 L73 23" stroke="#1C1B18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                <circle cx="60" cy="48" r="24" fill="#FFFFFF" stroke="#1C1B18" stroke-width="2.2"/>
-                <circle cx="60" cy="48" r="19.5" stroke="#1C1B18" stroke-width="0.9" stroke-dasharray="2.5 2.5"/>
-                <circle cx="60" cy="48" r="14.5" stroke="#1C1B18" stroke-width="0.9" stroke-dasharray="2 3"/>
-                <circle cx="60" cy="48" r="9.5" stroke="#1C1B18" stroke-width="0.8" stroke-dasharray="1.5 2.5"/>
-                <rect x="36.5" y="45.5" width="47" height="5" fill="#F7F5F0" stroke="#1C1B18" stroke-width="1.4"/>
-                <path
-                  d="M55.5 40 H64.5 V53 C64.5 58 72 61.5 72 68.5 V103 C72 105.5 70 107.5 67.5 107.5 H52.5 C50 107.5 48 105.5 48 103 V68.5 C48 61.5 55.5 58 55.5 53 V40 Z"
-                  fill="#FFFFFF"
-                  stroke="#1C1B18"
-                  stroke-width="2.2"
-                  stroke-linejoin="round"
-                />
-                <rect x="54.5" y="36" width="11" height="4.5" rx="1" fill="#1C1B18"/>
-                <path
-                  d="M56 53.5 C56 58 49.2 61.2 49.2 67.8 H70.8 C70.8 61.2 64 58 64 53.5 Z"
-                  fill="#1C1B18"
-                />
-                <rect x="53.5" y="72.5" width="13" height="26" rx="0.8" fill="#F7F5F0" stroke="#1C1B18" stroke-width="1.3"/>
-                <line x1="60" y1="76.5" x2="60" y2="87.5" stroke="#1C1B18" stroke-width="1.6" stroke-linecap="round"/>
-                <circle cx="60" cy="93.5" r="1.8" fill="#1C1B18"/>
+              <svg width="118" height="118" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" fill="#35603C"/>
+                <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" fill="#35603C"/>
+                <circle cx="60" cy="79" r="17.5" fill="#35603C"/>
+                <rect x="38" y="103" width="44" height="4.4" rx="2.2" fill="#35603C"/>
               </svg>
             </div>
           </div>
@@ -199,10 +194,11 @@
       <div class="flex items-center justify-between">
         <button onclick="showSplashScreen()" class="flex items-center gap-3 text-left group" title="起動画面を表示">
           <div class="w-10 h-10 rounded-full bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border flex items-center justify-center shadow-xs group-active:scale-95 transition">
-            <svg width="24" height="24" viewBox="0 0 120 120" fill="none">
-              <circle cx="60" cy="48" r="24" stroke="currentColor" class="text-washi-ink dark:text-sumi-ink" stroke-width="5"/>
-              <path d="M55.5 40 H64.5 V53 C64.5 58 72 61.5 72 68.5 V103 C72 105.5 70 107.5 67.5 107.5 H52.5 C50 107.5 48 105.5 48 103 V68.5 C48 61.5 55.5 58 55.5 53 V40 Z" fill="currentColor" class="text-washi-bg dark:text-sumi-bg" stroke="currentColor" stroke-width="5"/>
-              <circle cx="60" cy="86" r="4" fill="#B83B2B"/>
+            <svg width="26" height="26" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" class="fill-[#35603C] dark:fill-[#8FC49B]"/>
+              <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" class="fill-[#35603C] dark:fill-[#8FC49B]"/>
+              <circle cx="60" cy="79" r="17.5" class="fill-[#35603C] dark:fill-[#8FC49B]"/>
+              <rect x="38" y="103" width="44" height="4.4" rx="2.2" class="fill-[#35603C] dark:fill-[#8FC49B]"/>
             </svg>
           </div>
           <div>
@@ -573,6 +569,40 @@
                   お酒の特徴・酒質メモ
                 </label>
                 <textarea id="input-ai-notes" rows="3" placeholder="AI解析で自動入力されます（手入力も可）" class="w-full p-3.5 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink leading-relaxed focus:border-ai focus:outline-none"></textarea>
+                <div class="mt-5">
+                  <label class="flex items-center gap-1.5 text-[13px] font-mincho font-bold text-ai dark:text-kin-bright mb-1">
+                    <i data-lucide="radar" class="w-4 h-4"></i>
+                    味わい（任意・チャート表示用）
+                  </label>
+                  <p class="text-xs text-washi-stone dark:text-sumi-stone mb-2">AI解析で自動入力されます。スライダーを左端に戻すと未設定です。</p>
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-3">
+                      <span class="w-10 text-sm font-bold text-washi-ink dark:text-sumi-ink">甘み</span>
+                      <input type="range" id="taste-sweet" min="0" max="5" step="1" value="0" oninput="updateTasteSliderLabel('sweet')" class="taste-range flex-1 h-11" aria-label="甘み" />
+                      <span id="taste-sweet-label" class="w-16 text-right text-xs font-bold text-washi-stone dark:text-sumi-stone">未設定</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="w-10 text-sm font-bold text-washi-ink dark:text-sumi-ink">酸味</span>
+                      <input type="range" id="taste-acidity" min="0" max="5" step="1" value="0" oninput="updateTasteSliderLabel('acidity')" class="taste-range flex-1 h-11" aria-label="酸味" />
+                      <span id="taste-acidity-label" class="w-16 text-right text-xs font-bold text-washi-stone dark:text-sumi-stone">未設定</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="w-10 text-sm font-bold text-washi-ink dark:text-sumi-ink">旨み</span>
+                      <input type="range" id="taste-umami" min="0" max="5" step="1" value="0" oninput="updateTasteSliderLabel('umami')" class="taste-range flex-1 h-11" aria-label="旨み" />
+                      <span id="taste-umami-label" class="w-16 text-right text-xs font-bold text-washi-stone dark:text-sumi-stone">未設定</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="w-10 text-sm font-bold text-washi-ink dark:text-sumi-ink">香り</span>
+                      <input type="range" id="taste-aroma" min="0" max="5" step="1" value="0" oninput="updateTasteSliderLabel('aroma')" class="taste-range flex-1 h-11" aria-label="香り" />
+                      <span id="taste-aroma-label" class="w-16 text-right text-xs font-bold text-washi-stone dark:text-sumi-stone">未設定</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="w-10 text-sm font-bold text-washi-ink dark:text-sumi-ink">キレ</span>
+                      <input type="range" id="taste-finish" min="0" max="5" step="1" value="0" oninput="updateTasteSliderLabel('finish')" class="taste-range flex-1 h-11" aria-label="キレ" />
+                      <span id="taste-finish-label" class="w-16 text-right text-xs font-bold text-washi-stone dark:text-sumi-stone">未設定</span>
+                    </div>
+                  </div>
+                </div>
                 <div class="flex gap-2 mt-3">
                   <button type="button" onclick="searchSakeOnWebFromInput('google')" class="flex-1 h-11 rounded-full border border-washi-border dark:border-sumi-border text-sm font-bold text-ai dark:text-kin-bright flex items-center justify-center gap-1.5">
                     <span>Google検索</span><i data-lucide="external-link" class="w-4 h-4"></i>
@@ -624,6 +654,17 @@
               <span id="detail-spec" class="px-2.5 py-0.5 rounded-md bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink"></span>
             </div>
             <div id="detail-stars" class="flex items-center gap-0.5 text-kin dark:text-kin-bright"></div>
+          </div>
+
+          <div id="detail-taste-box" class="bg-washi-card dark:bg-sumi-card rounded-2xl p-4 border border-washi-border dark:border-sumi-border">
+            <p class="text-xs font-mincho font-bold text-ai dark:text-kin-bright flex items-center gap-1.5 mb-1">
+              <i data-lucide="radar" class="w-3.5 h-3.5"></i>
+              味わいチャート
+              <span id="detail-taste-source" class="text-[11px] font-normal text-washi-stone dark:text-sumi-stone"></span>
+            </p>
+            <div id="detail-taste-chart" class="flex justify-center py-1"></div>
+            <p id="detail-taste-summary" class="text-center text-[15px] font-mincho font-bold text-washi-ink dark:text-sumi-ink leading-relaxed"></p>
+            <div id="detail-taste-chips" class="flex flex-wrap justify-center gap-1.5 mt-2.5"></div>
           </div>
 
           <button
@@ -837,7 +878,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.1.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.2.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -947,6 +988,7 @@
         isLimited: false,
         rating: 5,
         aiNotes: '全量会津産米と超軟水「高清水」を使用。伝承の「もち米四段仕込み」による優しい甘みとふっくらした旨みが広がり、後味はすっきりキレる食中酒。冷酒からぬる燗まで万能。',
+        taste: { sweet: 4, acidity: 2, umami: 5, aroma: 2, finish: 4 },
         memo: 'グラスに注がれた透明感が綺麗。和食全般に寄り添う優しい味わい。',
         photo: createLabelSvgDataUrl('花 泉', 'もち米四段仕込み', '#2E5A44')
       },
@@ -960,6 +1002,7 @@
         isLimited: true,
         rating: 5,
         aiNotes: '花泉酒造の特約店限定ブランド。華やかな香りと、もち米四段仕込みならではのジューシーで丸みのある甘みが調和。',
+        taste: { sweet: 4, acidity: 3, umami: 3, aroma: 5, finish: 3 },
         memo: '花泉と飲み比べ。フルーティーで華やか。リピート確定。',
         photo: createLabelSvgDataUrl('ロ 万', '特約店限定流通酒', '#263B5E')
       }
@@ -1146,6 +1189,130 @@
       SPEC_WORDS_FOR_KEY.forEach(w => { key = key.split(normalizeForMatch(w)).join(''); });
       return key || normalizeForMatch(brand);
     }
+    const TASTE_AXES = [
+      { key: 'sweet', label: '甘み' },
+      { key: 'acidity', label: '酸味' },
+      { key: 'umami', label: '旨み' },
+      { key: 'aroma', label: '香り' },
+      { key: 'finish', label: 'キレ' }
+    ];
+    const TASTE_WORDS = { 0: '未設定', 1: '控えめ', 2: 'やや控えめ', 3: 'ほどよい', 4: 'しっかり', 5: '強い' };
+    function normalizeTaste(obj) {
+      if (!obj || typeof obj !== 'object') return null;
+      const out = {};
+      let any = false;
+      TASTE_AXES.forEach(a => {
+        const v = parseInt(obj[a.key], 10);
+        if (Number.isFinite(v) && v >= 1 && v <= 5) { out[a.key] = v; any = true; }
+      });
+      return any ? out : null;
+    }
+    function fillTaste(taste) {
+      const out = {};
+      TASTE_AXES.forEach(a => { out[a.key] = (taste && taste[a.key]) ? taste[a.key] : 3; });
+      return out;
+    }
+    const TASTE_KEYWORDS = {
+      sweet: ['甘み', '甘い', '甘口', 'ジューシー', '蜂蜜', 'はちみつ', '濃醇', '優しい甘'],
+      acidity: ['酸味', '爽やか', 'フレッシュ', '柑橘', 'りんご酸', '酸の'],
+      umami: ['旨み', 'うまみ', 'コク', 'ふくよか', 'まろやか', '米の旨', 'ふっくら', '丸み'],
+      aroma: ['香り', '華やか', '吟醸香', 'フルーティー', '果実', 'メロン', 'バナナ', 'りんご', '花の'],
+      finish: ['キレ', '切れ', '辛口', 'ドライ', 'すっきり', '後味', '食中酒']
+    };
+    function estimateTasteFromText(text) {
+      const src = String(text || '');
+      if (!src.trim()) return null;
+      const scores = {};
+      let totalHits = 0;
+      TASTE_AXES.forEach(a => {
+        let hits = 0;
+        TASTE_KEYWORDS[a.key].forEach(w => { if (src.includes(w)) hits += 1; });
+        scores[a.key] = hits;
+        totalHits += hits;
+      });
+      if (totalHits === 0) return null;
+      const out = {};
+      TASTE_AXES.forEach(a => { out[a.key] = Math.min(5, 2 + scores[a.key]); });
+      if (src.includes('辛口')) out.sweet = Math.max(1, out.sweet - 1);
+      if (src.includes('淡麗')) { out.umami = Math.max(1, out.umami - 1); out.finish = Math.min(5, out.finish + 1); }
+      return out;
+    }
+    function getRecordTaste(item) {
+      const stored = normalizeTaste(item && item.taste);
+      if (stored) return { taste: fillTaste(stored), source: '記録した味わい' };
+      const est = estimateTasteFromText(`${item.aiNotes || ''} ${item.memo || ''}`);
+      if (est) return { taste: est, source: 'コメントからの推定' };
+      return null;
+    }
+    function tasteSummaryText(taste) {
+      const phrases = {
+        sweet: '甘みが豊か', acidity: '酸味が爽やか', umami: '旨みがしっかり',
+        aroma: '香りが華やか', finish: 'キレがよい'
+      };
+      const sorted = TASTE_AXES.map(a => ({ key: a.key, v: taste[a.key] || 3 })).sort((x, y) => y.v - x.v);
+      if (sorted[0].v <= 2) return '淡麗で軽やかな味わい';
+      const top = sorted.filter(x => x.v >= 4).slice(0, 2);
+      if (top.length === 0) return 'バランスの取れた味わい';
+      return top.map(x => phrases[x.key]).join('、') + '味わい';
+    }
+    function buildRadarSvg(taste) {
+      const size = 230, cx = 115, cy = 112, R = 76;
+      const pt = (i, v) => {
+        const ang = (-90 + i * 72) * Math.PI / 180;
+        const r = R * v / 5;
+        return [cx + r * Math.cos(ang), cy + r * Math.sin(ang)];
+      };
+      let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="味わいレーダーチャート">`;
+      for (let ring = 1; ring <= 5; ring++) {
+        const pts = TASTE_AXES.map((a, i) => pt(i, ring).map(n => n.toFixed(1)).join(',')).join(' ');
+        svg += `<polygon points="${pts}" class="taste-grid" />`;
+      }
+      TASTE_AXES.forEach((a, i) => {
+        const [x, y] = pt(i, 5);
+        svg += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="taste-axis" />`;
+      });
+      const polyPts = TASTE_AXES.map((a, i) => pt(i, taste[a.key] || 3).map(n => n.toFixed(1)).join(',')).join(' ');
+      svg += `<polygon points="${polyPts}" class="taste-poly" />`;
+      TASTE_AXES.forEach((a, i) => {
+        const [x, y] = pt(i, taste[a.key] || 3);
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" class="taste-dot" />`;
+      });
+      TASTE_AXES.forEach((a, i) => {
+        const ang = (-90 + i * 72) * Math.PI / 180;
+        const lx = cx + (R + 17) * Math.cos(ang);
+        const ly = cy + (R + 17) * Math.sin(ang);
+        const anchor = Math.abs(Math.cos(ang)) < 0.3 ? 'middle' : (Math.cos(ang) > 0 ? 'start' : 'end');
+        svg += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="${anchor}" class="taste-label">${a.label}</text>`;
+      });
+      svg += '</svg>';
+      return svg;
+    }
+    function updateTasteSliderLabel(key) {
+      const el = document.getElementById(`taste-${key}`);
+      const label = document.getElementById(`taste-${key}-label`);
+      if (!el || !label) return;
+      const v = parseInt(el.value, 10) || 0;
+      label.textContent = TASTE_WORDS[v] || '未設定';
+    }
+    function setTasteSliders(taste) {
+      const norm = normalizeTaste(taste);
+      TASTE_AXES.forEach(a => {
+        const el = document.getElementById(`taste-${a.key}`);
+        if (!el) return;
+        el.value = norm && norm[a.key] ? String(norm[a.key]) : '0';
+        updateTasteSliderLabel(a.key);
+      });
+    }
+    function readTasteFromForm() {
+      const out = {};
+      let any = false;
+      TASTE_AXES.forEach(a => {
+        const el = document.getElementById(`taste-${a.key}`);
+        const v = el ? parseInt(el.value, 10) : 0;
+        if (Number.isFinite(v) && v >= 1 && v <= 5) { out[a.key] = v; any = true; }
+      });
+      return any ? out : null;
+    }
     function normalizeRecord(r) {
       if (!r || typeof r !== 'object') return null;
       const brand = String(r.brand || '').trim();
@@ -1166,6 +1333,7 @@
         rating: Number.isFinite(ratingNum) ? Math.min(5, Math.max(0, ratingNum)) : 0,
         aiNotes: String(r.aiNotes || ''),
         memo: String(r.memo || ''),
+        taste: normalizeTaste(r.taste),
         photo: typeof r.photo === 'string' ? r.photo : '',
         createdAt: r.createdAt || now,
         updatedAt: r.updatedAt || r.createdAt || now,
@@ -1468,7 +1636,8 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
   "brewery": "酒蔵名（都道府県名）",
   "spec": "特定名称や製法スペック（例：純米吟醸 無濾過生原酒）",
   "isLimited": trueまたはfalse（季節限定・特約店限定・限定出荷・生原酒など限定ボトルならtrue）,
-  "aiNotes": "インターネット情報も踏まえたこのお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約"
+  "aiNotes": "インターネット情報も踏まえたこのお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
+  "taste": {"sweet": 甘みの強さ1〜5の整数, "acidity": 酸味1〜5, "umami": 旨み1〜5, "aroma": 香りの華やかさ1〜5, "finish": キレ1〜5}
 }`
           : `あなたは日本酒の専門家（唎酒師）です。日本酒「${typedBrand}」についてGoogle検索ツールを使ってインターネット上の正確な情報を調べ、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
 {
@@ -1477,7 +1646,8 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
   "brewery": "酒蔵名（都道府県名）",
   "spec": "特定名称や製法スペック",
   "isLimited": trueまたはfalse,
-  "aiNotes": "このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約"
+  "aiNotes": "このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
+  "taste": {"sweet": 甘みの強さ1〜5の整数, "acidity": 酸味1〜5, "umami": 旨み1〜5, "aroma": 香りの華やかさ1〜5, "finish": キレ1〜5}
 }`;
 
         const parts = [{ text: promptText }];
@@ -1568,6 +1738,7 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       if (s(data.spec)) document.getElementById('input-spec').value = s(data.spec);
       if (typeof data.isLimited === 'boolean') setRecordLimitedState(data.isLimited);
       if (s(data.aiNotes)) document.getElementById('input-ai-notes').value = s(data.aiNotes);
+      if (data.taste) setTasteSliders(data.taste);
     }
 
     // =========================================================================
@@ -1579,6 +1750,8 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       if (!item) return;
 
       const stars = '★'.repeat(item.rating || 0) + '☆'.repeat(Math.max(0, 5 - (item.rating || 0)));
+      const tasteInfo = getRecordTaste(item);
+      const tasteLine = tasteInfo ? `■ 味わい：${tasteSummaryText(tasteInfo.taste)}（甘み${tasteInfo.taste.sweet} 酸味${tasteInfo.taste.acidity} 旨み${tasteInfo.taste.umami} 香り${tasteInfo.taste.aroma} キレ${tasteInfo.taste.finish}）` : '';
       const limitedLine = item.isLimited ? '【限定ボトル】\n' : '';
       const lines = [
         `🍶 SAKElog 酒録`,
@@ -1587,6 +1760,7 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
         item.spec ? `■ 特定名称：${item.spec}` : '',
         `■ 飲んだ日：${formatJapaneseDate(item.date)}`,
         `■ 評価：${stars}`,
+        tasteLine,
         item.memo ? `\n📝 メモ：\n${item.memo}` : '',
         item.aiNotes ? `\n✨ お酒の特徴：\n${item.aiNotes}` : ''
       ].filter(Boolean);
@@ -1951,6 +2125,7 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
         memo: document.getElementById('input-memo').value,
         limited: currentRecordLimited,
         rating: currentRecordRating,
+        taste: readTasteFromForm(),
         photo: currentPhotoDataUrl
       });
     }
@@ -1983,6 +2158,7 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
         document.getElementById('input-memo').value = editItem.memo || '';
         setRecordLimitedState(!!editItem.isLimited);
         setRating(editItem.rating || 4);
+        setTasteSliders(editItem.taste || null);
         setPhotoPreview(editItem.photo || '');
       } else {
         document.getElementById('record-modal-title').innerHTML = `<span class="w-1 h-5 bg-shu rounded-full"></span>一献を記録する`;
@@ -1996,6 +2172,7 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
         document.getElementById('input-memo').value = '';
         setRecordLimitedState(false);
         setRating(4);
+        setTasteSliders(null);
         setPhotoPreview('');
       }
 
@@ -2143,6 +2320,7 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
         rating: currentRecordRating,
         aiNotes: document.getElementById('input-ai-notes').value.trim(),
         memo: document.getElementById('input-memo').value.trim(),
+        taste: readTasteFromForm(),
         photo: photoToSave,
         createdAt: existing ? (existing.createdAt || nowIso) : nowIso,
         updatedAt: nowIso,
@@ -2192,6 +2370,25 @@ ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
       document.getElementById('detail-memo').textContent = item.memo || '（メモなし）';
 
       document.getElementById('detail-limited-badge').classList.toggle('hidden', !item.isLimited);
+
+      const tasteInfo = getRecordTaste(item);
+      const tasteChartEl = document.getElementById('detail-taste-chart');
+      const tasteSummaryEl = document.getElementById('detail-taste-summary');
+      const tasteChipsEl = document.getElementById('detail-taste-chips');
+      const tasteSourceEl = document.getElementById('detail-taste-source');
+      if (tasteInfo) {
+        tasteChartEl.innerHTML = buildRadarSvg(tasteInfo.taste);
+        tasteSummaryEl.textContent = tasteSummaryText(tasteInfo.taste);
+        tasteSourceEl.textContent = `（${tasteInfo.source}）`;
+        tasteChipsEl.innerHTML = TASTE_AXES.map(a => `
+          <span class="px-2.5 py-1 rounded-full bg-washi-subtle dark:bg-sumi-subtle text-xs font-bold text-washi-ink dark:text-sumi-ink">${a.label} ${tasteInfo.taste[a.key]}</span>
+        `).join('');
+      } else {
+        tasteChartEl.innerHTML = '<p class="text-sm text-washi-stone dark:text-sumi-stone py-4 text-center leading-relaxed">AI解析するか、編集画面の「味わい」を入力すると<br>ここにチャートが表示されます</p>';
+        tasteSummaryEl.textContent = '';
+        tasteSourceEl.textContent = '';
+        tasteChipsEl.innerHTML = '';
+      }
 
       document.getElementById('detail-stars').innerHTML = Array.from({ length: 5 }, (_, i) =>
         `<span class="text-base ${i < (item.rating || 0) ? 'text-kin dark:text-kin-bright' : 'text-washi-border dark:text-sumi-border'}">★</span>`
