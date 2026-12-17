@@ -903,7 +903,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.3.3｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.3.4｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1656,85 +1656,132 @@
       statusMsg.textContent = '🔍 ラベル文字の読み取りとインターネット上の酒蔵・銘柄情報を検索しています...';
 
       try {
-        const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+        // 2026-12時点で旧モデル（2.5 Flash）は新規のAPIキーでは利用不可（404）のため現行モデルへ移行。
+        // 検索連携（Grounding）が無料枠で使えない場合やモデルが使えない場合は自動で切り替える
+        const AI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 
-        const promptText = hasRealPhoto
-          ? `あなたは日本酒の専門家（唎酒師）です。添付された日本酒ラベルの画像を読み取り、さらにGoogle検索ツールを使ってインターネット上の正確な酒蔵・銘柄情報も確認したうえで、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
-${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
-{
+        const buildPrompt = (useGrounding) => {
+          const jsonShape = `{
   "brand": "正確な銘柄名（特定名称も含む）",
   "kana": "銘柄のひらがな読み（ソート用）",
   "brewery": "酒蔵名（都道府県名）",
   "spec": "特定名称や製法スペック（例：純米吟醸 無濾過生原酒）",
   "isLimited": trueまたはfalse（季節限定・特約店限定・限定出荷・生原酒など限定ボトルならtrue）,
-  "aiNotes": "インターネット情報も踏まえたこのお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
-  "taste": {"sweet": 甘みの強さ1〜5の整数, "acidity": 酸味1〜5, "umami": 旨み1〜5, "aroma": 香りの華やかさ1〜5, "finish": キレ1〜5}
-}`
-          : `あなたは日本酒の専門家（唎酒師）です。日本酒「${typedBrand}」についてGoogle検索ツールを使ってインターネット上の正確な情報を調べ、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
-{
-  "brand": "${typedBrand}",
-  "kana": "銘柄のひらがな読み",
-  "brewery": "酒蔵名（都道府県名）",
-  "spec": "特定名称や製法スペック",
-  "isLimited": trueまたはfalse,
-  "aiNotes": "このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
+  "aiNotes": "${useGrounding ? 'インターネット情報も踏まえた' : ''}このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
   "taste": {"sweet": 甘みの強さ1〜5の整数, "acidity": 酸味1〜5, "umami": 旨み1〜5, "aroma": 香りの華やかさ1〜5, "finish": キレ1〜5}
 }`;
+          if (hasRealPhoto) {
+            const how = useGrounding
+              ? 'さらにGoogle検索ツールを使ってインターネット上の正確な酒蔵・銘柄情報も確認したうえで、'
+              : 'あなたの知識をもとに、';
+            return `あなたは日本酒の専門家（唎酒師）です。添付された日本酒ラベルの画像を読み取り、${how}以下のJSON形式のみ（マークダウン記号なし）で回答してください。
+${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
+${jsonShape}`;
+          }
+          const how = useGrounding
+            ? 'Google検索ツールを使ってインターネット上の正確な情報を調べ、'
+            : 'あなたの知識をもとに、';
+          return `あなたは日本酒の専門家（唎酒師）です。日本酒「${typedBrand}」について${how}以下のJSON形式のみ（マークダウン記号なし）で回答してください。
+${jsonShape}`;
+        };
 
-        const parts = [{ text: promptText }];
-        if (hasRealPhoto) {
-          const base64Data = currentPhotoDataUrl.split(',')[1];
-          const mimeType = currentPhotoDataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
-          parts.push({ inlineData: { mimeType, data: base64Data } });
+        const buildParts = (useGrounding) => {
+          const parts = [{ text: buildPrompt(useGrounding) }];
+          if (hasRealPhoto) {
+            const base64Data = currentPhotoDataUrl.split(',')[1];
+            const mimeType = currentPhotoDataUrl.split(';')[0].split(':')[1] || 'image/jpeg';
+            parts.push({ inlineData: { mimeType, data: base64Data } });
+          }
+          return parts;
+        };
+
+        const callGemini = async (model, useGrounding) => {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+          const body = {
+            contents: [{ role: 'user', parts: buildParts(useGrounding) }],
+            generationConfig: { temperature: 0.2 }
+          };
+          if (useGrounding) body.tools = [{ google_search: {} }];
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 45000);
+          let response;
+          try {
+            response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+              signal: controller.signal,
+              body: JSON.stringify(body)
+            });
+          } catch (e) {
+            if (e && e.name === 'AbortError') return { ok: false, kind: 'network', friendly: '通信がタイムアウトしました。電波の良い場所で再試行してください' };
+            return { ok: false, kind: 'network', friendly: '通信に失敗しました。電波の良い場所で再試行してください' };
+          } finally { clearTimeout(timeoutId); }
+
+          if (!response.ok) {
+            const errData = await response.json().catch(() => ({}));
+            const raw = (errData && errData.error && errData.error.message) || `HTTP ${response.status}`;
+            const errStatus = (errData && errData.error && errData.error.status) || '';
+            if (response.status === 404 || errStatus === 'NOT_FOUND' || /no longer available|not found/i.test(raw)) {
+              return { ok: false, kind: 'model', friendly: 'AIモデルが利用できませんでした。アプリを最新版に更新して再試行してください' };
+            }
+            if (response.status === 429 || errStatus === 'RESOURCE_EXHAUSTED' || /quota|limit: 0/i.test(raw)) {
+              return { ok: false, kind: 'quota', friendly: '無料枠の上限に達した可能性があります。少し時間をおいて再試行してください' };
+            }
+            if (response.status === 403 || /api key|api_key/i.test(raw)) {
+              return { ok: false, kind: 'key', friendly: 'APIキーが無効か、利用権限がありません。設定画面でキーを確認してください' };
+            }
+            if (response.status === 400) {
+              return { ok: false, kind: 'badrequest', friendly: 'AIへのリクエストが受け付けられませんでした。再試行してください' };
+            }
+            if (response.status >= 500) {
+              return { ok: false, kind: 'server', friendly: 'AI側で一時的なエラーが発生しました。少し時間をおいて再試行してください' };
+            }
+            return { ok: false, kind: 'other', friendly: raw };
+          }
+
+          const result = await response.json().catch(() => null);
+          const text = (result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts)
+            ? result.candidates[0].content.parts.map(part => part.text || '').join('\n').trim()
+            : '';
+          if (!text) return { ok: false, kind: 'empty', friendly: 'AIからの応答が空でした' };
+          return { ok: true, text };
+        };
+
+        // 検索連携つき → 連携なし → 予備モデルの順に試す（無料枠では検索連携が使えない場合があるため）
+        const attempts = [
+          { model: AI_MODELS[0], grounding: true },
+          { model: AI_MODELS[0], grounding: false },
+          { model: AI_MODELS[1], grounding: false }
+        ];
+        let parsed = null;
+        let usedGrounding = false;
+        let lastFriendly = 'AI解析に失敗しました';
+        for (let i = 0; i < attempts.length; i++) {
+          const attempt = attempts[i];
+          if (i > 0) statusMsg.textContent = '🔍 別の方法で再試行しています...';
+          const r = await callGemini(attempt.model, attempt.grounding);
+          if (r.ok) {
+            const candidate = extractJsonFromAiResponse(r.text);
+            if (candidate) { parsed = candidate; usedGrounding = attempt.grounding; break; }
+            lastFriendly = 'AI応答の解析に失敗しました';
+            continue;
+          }
+          lastFriendly = r.friendly;
+          if (r.kind === 'key' || r.kind === 'network') break;
+          if (r.kind === 'model') {
+            while (i + 1 < attempts.length && attempts[i + 1].model === attempt.model) i++;
+          }
         }
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 60000);
-        let response;
-        try {
-          response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-            signal: controller.signal,
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts }],
-              tools: [{ google_search: {} }],
-              generationConfig: { temperature: 0.2 }
-            })
-          });
-        } finally { clearTimeout(timeoutId); }
-
-        if (!response.ok) {
-          const errData = await response.json().catch(() => ({}));
-          const raw = errData?.error?.message || `HTTP ${response.status}`;
-          let friendly = raw;
-          if (response.status === 400 || response.status === 403) friendly = 'APIキーが無効か、利用権限がありません。設定画面でキーを確認してください';
-          else if (response.status === 429) friendly = '無料枠の上限に達した可能性があります。少し時間をおいて再試行してください';
-          else if (response.status >= 500) friendly = 'AI側で一時的なエラーが発生しました。少し時間をおいて再試行してください';
-          throw new Error(friendly);
-        }
-
-        const result = await response.json();
-        const rawText = result?.candidates?.[0]?.content?.parts
-          ?.map(p => p.text || '')
-          .join('\n')
-          .trim();
-
-        if (!rawText) {
-          throw new Error('AIからの応答が空でした');
-        }
-
-        const parsed = extractJsonFromAiResponse(rawText);
-        if (!parsed) {
-          throw new Error('AI応答の解析に失敗しました');
-        }
+        if (!parsed) throw new Error(lastFriendly);
 
         applyAiResultToForm(parsed);
         const detailsEl = document.getElementById('record-details');
         if (detailsEl) detailsEl.open = true;
         buzz(12);
-        statusMsg.textContent = `✨ 解析完了：「${parsed.brand || '銘柄'}」の情報をネット検索結果とあわせて入力しました`;
-        showToast('AIとネット情報から自動入力しました');
+        statusMsg.textContent = usedGrounding
+          ? `✨ 解析完了：「${parsed.brand || '銘柄'}」の情報をネット検索結果とあわせて入力しました`
+          : `✨ 解析完了：「${parsed.brand || '銘柄'}」の情報を入力しました（ネット検索なし。蔵元・特徴は必要に応じて確認してください）`;
+        showToast(usedGrounding ? 'AIとネット情報から自動入力しました' : 'AIから自動入力しました');
       } catch (err) {
         console.error('AI Analysis Error:', err);
         const msg = err && err.name === 'AbortError' ? '通信がタイムアウトしました。電波の良い場所で再試行してください' : err.message;
