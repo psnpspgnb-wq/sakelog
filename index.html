@@ -458,6 +458,16 @@
                 <span id="ai-analyze-btn-text">AIで銘柄を読み取る</span>
               </button>
 
+              <button
+                type="button"
+                id="ocr-btn"
+                onclick="runOcrAssist()"
+                class="hidden w-full h-14 rounded-xl bg-washi-card dark:bg-sumi-card border border-ai/50 dark:border-[#5B7DB8]/60 text-ai dark:text-[#A8C0E8] font-bold text-[15px] flex items-center justify-center gap-2 hover:bg-washi-subtle transition disabled:opacity-60"
+              >
+                <i data-lucide="scan-text" class="w-4 h-4"></i>
+                <span id="ocr-btn-text">ラベルの文字を読み取る（キー不要）</span>
+              </button>
+
               <div id="ai-status-box" class="hidden p-3 rounded-xl bg-washi-subtle dark:bg-sumi-subtle border border-washi-border dark:border-sumi-border text-xs leading-relaxed">
                 <p id="ai-status-msg" class="text-washi-ink dark:text-sumi-ink font-medium"></p>
                 <div id="ai-key-shortcut" class="hidden mt-2 flex items-center gap-3">
@@ -465,6 +475,11 @@
                     設定画面でAPIキーを登録する →
                   </button>
                 </div>
+              </div>
+
+              <div id="ocr-status-box" class="hidden p-3 rounded-xl bg-washi-subtle dark:bg-sumi-subtle border border-washi-border dark:border-sumi-border text-xs leading-relaxed">
+                <p id="ocr-status-msg" class="text-washi-ink dark:text-sumi-ink font-medium"></p>
+                <div id="ocr-candidates" class="hidden mt-3 space-y-3"></div>
               </div>
             </div>
           </div>
@@ -903,7 +918,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.3.4｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.4.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1792,6 +1807,284 @@ ${jsonShape}`;
       }
     }
 
+    // ===== 端末内OCR補助（キー不要・Tesseract.js） =====
+    // ラベル写真から文字を読み取り、銘柄・スペック・蔵元の候補を出す。写真は端末外へ送らない
+    let ocrWorker = null;
+    let ocrWorkerLang = '';
+    let ocrBusy = false;
+    let ocrRunToken = 0;
+
+    function resetOcrUi() {
+      ocrRunToken++;
+      const box = document.getElementById('ocr-status-box');
+      if (box) box.classList.add('hidden');
+      const cand = document.getElementById('ocr-candidates');
+      if (cand) { cand.classList.add('hidden'); cand.innerHTML = ''; }
+      const btn = document.getElementById('ocr-btn');
+      if (btn) btn.disabled = false;
+      const btnText = document.getElementById('ocr-btn-text');
+      if (btnText) btnText.textContent = 'ラベルの文字を読み取る（キー不要）';
+    }
+
+    function updateOcrButtonVisibility() {
+      const btn = document.getElementById('ocr-btn');
+      if (btn) btn.classList.toggle('hidden', !currentPhotoDataUrl);
+    }
+
+    function loadTesseractLibrary() {
+      if (window.Tesseract) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js';
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error('load-failed'));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function getOcrWorker(statusMsg) {
+      if (ocrWorker) return ocrWorker;
+      statusMsg.textContent = '🔍 文字読み取りの準備をしています…（初回は文字データの読み込みに少し時間がかかります）';
+      ocrWorker = await window.Tesseract.createWorker('jpn_vert', 1, {
+        logger: (m) => {
+          if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+            statusMsg.textContent = `🔍 ラベルの文字を読み取っています… ${Math.round(m.progress * 100)}%`;
+          }
+        }
+      });
+      ocrWorkerLang = 'jpn_vert';
+      return ocrWorker;
+    }
+
+    function makeOcrImageDataUrl(scale) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve({ dataUrl: canvas.toDataURL('image/png'), height: canvas.height });
+        };
+        img.onerror = reject;
+        img.src = currentPhotoDataUrl;
+      });
+    }
+
+    function ocrLinesFromData(data, imgHeight) {
+      const lines = [];
+      ((data && data.blocks) || []).forEach(block => {
+        (block.paragraphs || []).forEach(para => {
+          (para.lines || []).forEach(line => {
+            const words = line.words || [];
+            const text = words.map(w => w.text || '').join('');
+            if (!text.trim()) return;
+            const conf = words.length ? words.reduce((a, w) => a + (w.confidence || 0), 0) / words.length : 0;
+            const bb = line.bbox || {};
+            lines.push({ text, conf, hRatio: imgHeight ? ((bb.y1 || 0) - (bb.y0 || 0)) / imgHeight : 0 });
+          });
+        });
+      });
+      return lines;
+    }
+
+    function cleanOcrText(text) {
+      return (text || '')
+        .replace(/\s+/g, '')
+        .replace(/^[^\p{L}\p{N}]+/u, '')
+        .replace(/[^\p{L}\p{N}]+$/u, '')
+        .trim();
+    }
+
+    function extractOcrCandidates(lines) {
+      const seen = new Map();
+      (lines || []).forEach(l => {
+        const text = cleanOcrText(l.text);
+        if (text.length < 2) return;
+        const jpCount = (text.match(/[\u3040-\u30FF\u3400-\u9FFF]/g) || []).length;
+        if (jpCount / text.length < 0.5) return;
+        const entry = { text, conf: l.conf || 0, hRatio: l.hRatio || 0 };
+        const prev = seen.get(text);
+        if (!prev || entry.conf + entry.hRatio * 100 > prev.conf + prev.hRatio * 100) seen.set(text, entry);
+      });
+      const cleaned = [...seen.values()];
+      const allText = cleaned.map(l => l.text).join('\n');
+
+      // スペック（特定名称＋製法）: 純→鈍/範などの誤読にも耐える部分一致
+      let mainSpec = '';
+      if (/米大吟醸/.test(allText)) mainSpec = '純米大吟醸';
+      else if (/米吟醸/.test(allText)) mainSpec = '純米吟醸';
+      else if (/大吟醸/.test(allText)) mainSpec = '大吟醸';
+      else if (/特別純米/.test(allText)) mainSpec = '特別純米';
+      else if (/吟醸/.test(allText)) mainSpec = '吟醸';
+      else if (/純米/.test(allText)) mainSpec = '純米';
+      else if (/本醸造/.test(allText)) mainSpec = '本醸造';
+      else if (/普通酒/.test(allText)) mainSpec = '普通酒';
+      const modifiers = ['無濾過', '生原酒', '生酒', '原酒', '山廃', '生酛', 'にごり', 'おりがらみ', 'ひやおろし', 'しぼりたて', '新酒', '中取り', '荒走り', '袋吊り', '雫酒']
+        .filter(m => allText.includes(m));
+      const spec = [mainSpec, ...modifiers.slice(0, 3)].filter(Boolean).join(' ');
+      const limited = /限定|特約店/.test(allText);
+
+      const breweries = cleaned
+        .filter(l => /酒造|醸造/.test(l.text))
+        .sort((a, b) => b.conf - a.conf)
+        .map(l => l.text);
+
+      const SPEC_ONLY = /^(純米大吟醸|純米吟醸|大吟醸|吟醸|特別純米|純米|本醸造|普通酒|無濾過生原酒|無濾過|生原酒|生酒|原酒|限定|特約店限定)$/;
+      const brands = cleaned
+        .filter(l => !/酒造|醸造|株式会社/.test(l.text))
+        .filter(l => !SPEC_ONLY.test(l.text))
+        .filter(l => !(/米大吟醸|米吟醸/.test(l.text) && l.text.length <= 6))
+        .filter(l => l.text.length >= 2 && l.text.length <= 10)
+        .filter(l => !(l.conf < 5 && l.hRatio < 0.05))
+        .map(l => ({ ...l, score: l.hRatio * 100 + l.conf * 0.3 }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 4)
+        .map(l => l.text);
+
+      return { brands, spec, limited, breweries, rawLines: cleaned.map(l => l.text) };
+    }
+
+    function applyOcrBrand(text) {
+      const input = document.getElementById('input-brand');
+      input.value = text;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      buzz(8);
+      showToast('銘柄名に入力しました');
+    }
+
+    function applyOcrSpec(spec, limited) {
+      if (spec) document.getElementById('input-spec').value = spec;
+      if (limited) setRecordLimitedState(true);
+      const detailsEl = document.getElementById('record-details');
+      if (detailsEl) detailsEl.open = true;
+      buzz(8);
+      showToast('スペックに入力しました');
+    }
+
+    function applyOcrBrewery(text) {
+      document.getElementById('input-brewery').value = text;
+      const detailsEl = document.getElementById('record-details');
+      if (detailsEl) detailsEl.open = true;
+      buzz(8);
+      showToast('蔵元に入力しました');
+    }
+
+    function renderOcrCandidates(result) {
+      const box = document.getElementById('ocr-candidates');
+      box.innerHTML = '';
+      const makeChip = (label, onTap, primary) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.className = primary
+          ? 'px-3.5 py-2 rounded-full bg-ai text-white text-sm font-bold active:scale-95 transition'
+          : 'px-3.5 py-2 rounded-full bg-washi-card dark:bg-sumi-card border border-ai/40 dark:border-[#5B7DB8]/60 text-ai dark:text-[#A8C0E8] text-sm font-bold active:scale-95 transition';
+        b.addEventListener('click', onTap);
+        return b;
+      };
+      const section = (title, chips) => {
+        if (!chips.length) return;
+        const wrap = document.createElement('div');
+        const h = document.createElement('p');
+        h.className = 'text-[11px] font-bold text-washi-stone dark:text-sumi-stone mb-1.5';
+        h.textContent = title;
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap gap-2';
+        chips.forEach(c => row.appendChild(c));
+        wrap.appendChild(h);
+        wrap.appendChild(row);
+        box.appendChild(wrap);
+      };
+      section('銘柄の候補（タップで入力・間違いを含むことがあります）',
+        result.brands.map(text => makeChip(text, () => applyOcrBrand(text), true)));
+      const specChips = [];
+      if (result.spec) specChips.push(makeChip(`スペック：${result.spec}`, () => applyOcrSpec(result.spec, result.limited), false));
+      else if (result.limited) specChips.push(makeChip('限定ボトルにする', () => applyOcrSpec('', true), false));
+      section('スペックの候補', specChips);
+      section('蔵元の候補', result.breweries.slice(0, 2).map(text => makeChip(text, () => applyOcrBrewery(text), false)));
+      if (result.rawLines.length) {
+        const details = document.createElement('details');
+        const summary = document.createElement('summary');
+        summary.className = 'text-[11px] font-bold text-washi-stone dark:text-sumi-stone cursor-pointer';
+        summary.textContent = '読み取り結果をすべて見る（タップで銘柄名に入力）';
+        details.appendChild(summary);
+        const list = document.createElement('div');
+        list.className = 'flex flex-wrap gap-2 mt-2';
+        result.rawLines.forEach(text => list.appendChild(makeChip(text, () => applyOcrBrand(text), false)));
+        details.appendChild(list);
+        box.appendChild(details);
+      }
+      box.classList.toggle('hidden', !box.children.length);
+    }
+
+    async function runOcrAssist() {
+      if (ocrBusy) return;
+      const btn = document.getElementById('ocr-btn');
+      const btnText = document.getElementById('ocr-btn-text');
+      const box = document.getElementById('ocr-status-box');
+      const statusMsg = document.getElementById('ocr-status-msg');
+      if (!currentPhotoDataUrl) {
+        box.classList.remove('hidden');
+        statusMsg.textContent = 'ラベル写真を撮影・選択してから実行してください。';
+        return;
+      }
+      const token = ++ocrRunToken;
+      ocrBusy = true;
+      btn.disabled = true;
+      btnText.textContent = '読み取り中...';
+      box.classList.remove('hidden');
+      document.getElementById('ocr-candidates').classList.add('hidden');
+      try {
+        await loadTesseractLibrary();
+        const worker = await getOcrWorker(statusMsg);
+        const lines = [];
+        const half = await makeOcrImageDataUrl(0.5);
+        const full = await makeOcrImageDataUrl(1);
+        // 1) 縦書き（半分サイズで大きな文字に対応）
+        statusMsg.textContent = '🔍 縦書きの文字を読み取っています...';
+        if (ocrWorkerLang !== 'jpn_vert') { await worker.reinitialize('jpn_vert'); ocrWorkerLang = 'jpn_vert'; }
+        await worker.setParameters({ tessedit_pageseg_mode: '5' });
+        let ret = await worker.recognize(half.dataUrl, {}, { blocks: true, text: true });
+        lines.push(...ocrLinesFromData(ret.data, half.height));
+        if (token !== ocrRunToken) return;
+        // 2) 横書き（原寸と半分サイズ）
+        statusMsg.textContent = '🔍 横書きの文字を読み取っています...';
+        await worker.reinitialize('jpn');
+        ocrWorkerLang = 'jpn';
+        await worker.setParameters({ tessedit_pageseg_mode: '11' });
+        ret = await worker.recognize(full.dataUrl, {}, { blocks: true, text: true });
+        lines.push(...ocrLinesFromData(ret.data, full.height));
+        if (token !== ocrRunToken) return;
+        ret = await worker.recognize(half.dataUrl, {}, { blocks: true, text: true });
+        lines.push(...ocrLinesFromData(ret.data, half.height));
+        if (token !== ocrRunToken) return;
+
+        const result = extractOcrCandidates(lines);
+        renderOcrCandidates(result);
+        if (result.brands.length || result.spec || result.breweries.length) {
+          statusMsg.textContent = '✨ 読み取りました。候補をタップすると入力されます（間違いを含むことがあるので確認してください）。';
+          buzz(12);
+        } else if (result.rawLines.length) {
+          statusMsg.textContent = '文字は読み取れましたが、銘柄らしい候補は見つかりませんでした。「読み取り結果をすべて見る」から選ぶか、手入力してください。';
+        } else {
+          statusMsg.textContent = '文字を読み取れませんでした。明るい場所でラベルに近づいて撮り直すか、手入力・AI解析をお試しください。';
+        }
+        if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      } catch (err) {
+        console.error('OCR Error:', err);
+        if (token !== ocrRunToken) return;
+        statusMsg.textContent = '❌ 文字読み取りに失敗しました。通信環境を確認して再試行するか、手入力・AI解析をご利用ください。';
+      } finally {
+        ocrBusy = false;
+        if (token === ocrRunToken) {
+          btn.disabled = false;
+          btnText.textContent = 'ラベルの文字を読み取る（キー不要）';
+        }
+      }
+    }
+
     function extractJsonFromAiResponse(text) {
       try {
         return JSON.parse(text);
@@ -2287,6 +2580,8 @@ ${jsonShape}`;
         placeholder.classList.remove('hidden');
         box.classList.remove('h-64'); box.classList.add('h-44');
       }
+      updateOcrButtonVisibility();
+      resetOcrUi();
     }
 
     function toggleRecordLimited() {
