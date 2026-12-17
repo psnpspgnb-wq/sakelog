@@ -155,35 +155,39 @@
       class="fixed inset-0 z-[100] flex justify-center items-center bg-[#F7F5F0] transition-opacity duration-700 cursor-pointer"
       aria-label="SAKElog 起動画面"
     >
-      <div class="w-full max-w-[430px] h-full bg-[#F7F5F0] flex flex-col items-center justify-between py-16 px-8 relative border-x border-[#E4DFD5]">
-        <div class="w-full flex flex-col items-center">
-          <div class="w-8 h-[1px] bg-[#1C1B18]/30"></div>
+      <div class="w-full max-w-[430px] h-full bg-[#F7F5F0] flex flex-col items-center justify-between py-14 px-8 relative border-x border-[#E4DFD5]">
+        <div class="w-full flex flex-col items-center" aria-hidden="true">
+          <div class="h-[1px]"></div>
         </div>
 
         <div class="flex flex-col items-center splash-emblem-enter">
-          <div class="w-44 h-44 rounded-full bg-[#FFFFFF] border border-[#1C1B18]/15 shadow-xs flex items-center justify-center relative">
-            <div class="w-[162px] h-[162px] rounded-full border border-[#1C1B18]/10 flex items-center justify-center">
-              <svg width="118" height="118" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" fill="#1C1B18"/>
-                <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" fill="#9E7B2F"/>
-                <circle cx="60" cy="79" r="17.5" fill="#84CC16"/>
-                <rect x="38" y="103" width="44" height="4.4" rx="2.2" fill="#1C1B18"/>
-              </svg>
-            </div>
+          <div class="relative w-[252px] h-[252px] flex items-center justify-center">
+            <svg class="absolute inset-0" width="252" height="252" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M54 180 A92 92 0 1 1 84 191" fill="none" stroke="#1C1B18" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <svg width="150" height="150" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" fill="#1C1B18"/>
+              <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" fill="#9E7B2F"/>
+              <circle cx="60" cy="79" r="17.5" fill="#84CC16"/>
+              <rect x="38" y="103" width="44" height="4.4" rx="2.2" fill="#1C1B18"/>
+            </svg>
           </div>
 
-          <h1 class="font-oldmincho text-[34px] font-bold tracking-[0.22em] text-[#1C1B18] mt-8 pl-[0.22em]">
+          <h1 class="font-oldmincho text-[34px] font-bold tracking-[0.22em] text-[#1C1B18] mt-9 pl-[0.22em]">
             SAKElog
           </h1>
-          <div class="w-10 h-[1px] bg-[#1C1B18]/40 my-3.5"></div>
-          <p class="font-mincho text-xs tracking-[0.32em] text-[#1C1B18]/75 pl-[0.32em]">
+          <p class="font-mincho text-xs tracking-[0.32em] text-[#1C1B18]/75 pl-[0.32em] mt-4">
             酒の一滴は血の一滴
           </p>
+          <div class="w-[7px] h-[7px] rounded-full bg-[#84CC16] mt-6" aria-hidden="true"></div>
         </div>
 
-        <div class="flex flex-col items-center gap-2">
+        <div class="flex flex-col items-center gap-2.5">
           <p class="font-mincho text-[11px] tracking-[0.2em] text-[#6E6A63]">
             タップして酒録を開く
+          </p>
+          <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
+            SAKElog v1.5.4
           </p>
         </div>
       </div>
@@ -943,7 +947,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.5.3｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.5.4｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
