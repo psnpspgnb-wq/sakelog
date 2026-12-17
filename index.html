@@ -131,6 +131,14 @@
     .dark .mp-pin-text { fill: #E8E2D4; }
     .dark .mp-pin-sel .mp-pin-text { fill: #141311; }
     #map-svg { touch-action: none; }
+    .mp-cluster circle { fill: #8A6D34; stroke: #FFFFFF; stroke-width: 2.4; cursor: pointer; }
+    .mp-cluster-text { fill: #FFFFFF; text-anchor: middle; font-weight: 700; pointer-events: none; }
+    .mp-pin-label { fill: #1C1B18; font-family: 'Shippori Mincho', serif; font-weight: 700; pointer-events: none; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
+    .mp-pref-label { fill: #8A7F6A; font-family: 'Shippori Mincho', serif; text-anchor: middle; pointer-events: none; }
+    .dark .mp-cluster circle { fill: #C9A44C; stroke: #141311; }
+    .dark .mp-cluster-text { fill: #141311; }
+    .dark .mp-pin-label { fill: #E8E2D4; stroke: #141311; }
+    .dark .mp-pref-label { fill: #9A8F79; }
     details > summary { list-style: none; cursor: pointer; }
     .taste-grid { fill: none; stroke: #B9B2A4; stroke-opacity: 0.55; stroke-width: 1; }
     .dark .taste-grid { stroke: #55524B; }
@@ -196,7 +204,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.0
+            SAKElog v1.7.1
           </p>
         </div>
       </div>
@@ -352,20 +360,22 @@
         <button
           type="button"
           onclick="showListView(true)"
-          class="flex flex-col items-center justify-center gap-1 w-14 h-14"
+          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="一覧を表示"
         >
-          <span id="nav-list-label" class="font-mincho text-[15px] font-bold text-washi-ink dark:text-sumi-ink">一覧</span>
+          <span id="nav-list-icon" class="text-washi-ink dark:text-sumi-ink leading-none"><i data-lucide="list" class="w-[22px] h-[22px]"></i></span>
+          <span id="nav-list-label" class="font-mincho text-[11px] font-bold text-washi-ink dark:text-sumi-ink">一覧</span>
           <span id="nav-list-dot" class="w-[7px] h-[7px] rounded-full bg-[#84CC16]"></span>
         </button>
 
         <button
           type="button"
           onclick="showMapView()"
-          class="flex flex-col items-center justify-center gap-1 w-14 h-14"
+          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="酒の地図を表示"
         >
-          <span id="nav-map-label" class="font-mincho text-[15px] text-washi-stone dark:text-sumi-stone">地図</span>
+          <span id="nav-map-icon" class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="map" class="w-[22px] h-[22px]"></i></span>
+          <span id="nav-map-label" class="font-mincho text-[11px] text-washi-stone dark:text-sumi-stone">地図</span>
           <span id="nav-map-dot" class="w-[7px] h-[7px]"></span>
         </button>
 
@@ -381,10 +391,11 @@
         <button
           type="button"
           onclick="openRecordModal()"
-          class="flex flex-col items-center justify-center gap-1 w-14 h-14"
+          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="写真なしで手入力で記録"
         >
-          <span class="font-mincho text-[15px] text-washi-stone dark:text-sumi-stone">記録</span>
+          <span class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="notebook-pen" class="w-[22px] h-[22px]"></i></span>
+          <span class="font-mincho text-[11px] text-washi-stone dark:text-sumi-stone">記録</span>
           <span class="w-[7px] h-[7px]"></span>
         </button>
       </div>
@@ -1031,7 +1042,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2672,6 +2683,24 @@ ${jsonShape}`;
     let mapK = 1, mapTX = 0, mapTY = 0;
     let mapSelPref = '', mapSelPin = -1;
     let mapPinsCache = [];
+    let mapClusterCache = [];
+    let mapSheetOverride = null;
+    function clusterMapPins(pins) {
+      const threshold = 22 / mapK;
+      const clusters = [];
+      pins.forEach((pin, idx) => {
+        let target = null;
+        for (const c of clusters) {
+          if (Math.hypot(pin.x - c.x, pin.y - c.y) < threshold) { target = c; break; }
+        }
+        if (!target) { target = { x: pin.x, y: pin.y, members: [] }; clusters.push(target); }
+        target.members.push(idx);
+        const n = target.members.length;
+        target.x = target.x + (pin.x - target.x) / n;
+        target.y = target.y + (pin.y - target.y) / n;
+      });
+      return clusters;
+    }
     const PREF_ALIASES = { '札幌':'北海道','仙台':'宮城県','盛岡':'岩手県','秋田':'秋田県','山形':'山形県','福島':'福島県','水戸':'茨城県','宇都宮':'栃木県','前橋':'群馬県','さいたま':'埼玉県','千葉':'千葉県','横浜':'神奈川県','甲府':'山梨県','長野':'長野県','新潟':'新潟県','富山':'富山県','金沢':'石川県','福井':'福井県','岐阜':'岐阜県','静岡':'静岡県','名古屋':'愛知県','津':'三重県','大津':'滋賀県','神戸':'兵庫県','奈良':'奈良県','和歌山':'和歌山県','鳥取':'鳥取県','松江':'島根県','岡山':'岡山県','広島':'広島県','山口':'山口県','徳島':'徳島県','高松':'香川県','松山':'愛媛県','高知':'高知県','福岡':'福岡県','佐賀':'佐賀県','長崎':'長崎県','熊本':'熊本県','大分':'大分県','宮崎':'宮崎県','鹿児島':'鹿児島県','那覇':'沖縄県','青森':'青森県' };
 
     function mapX(lng) { return (lng - MAP_LON0) / (MAP_LON1 - MAP_LON0) * MAP_W; }
@@ -2768,12 +2797,27 @@ ${jsonShape}`;
         const sel = mapSelPref === p.name ? ' mp-sel' : '';
         return `<path d="${d}" class="mp-pref ${shadeClass(counts[p.name] || 0)}${sel}" data-pref="${p.name}"><title>${p.name}</title></path>`;
       }).join('');
-      const pinSvg = pins.map((pin, i) => {
+      const clusters = clusterMapPins(pins);
+      mapClusterCache = clusters;
+      const showLabels = mapK >= 2.2;
+      const pinSvg = clusters.map((c, ci) => {
+        if (c.members.length > 1) {
+          const total = c.members.reduce((a, mi) => a + pins[mi].items.length, 0);
+          const r = 17 / Math.sqrt(mapK);
+          return `<g class="mp-cluster" data-cluster="${ci}"><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}"></circle><text x="${c.x.toFixed(1)}" y="${(c.y + 9 / Math.sqrt(mapK)).toFixed(1)}" class="mp-cluster-text" font-size="${(24 / Math.sqrt(mapK)).toFixed(1)}">${total}</text></g>`;
+        }
+        const i = c.members[0];
+        const pin = pins[i];
         const r = (pin.items.length > 1 ? 15 : 10) / Math.sqrt(mapK);
-        const badge = pin.items.length > 1 ? `<text x="${pin.x.toFixed(1)}" y="${(pin.y + 4.5 / Math.sqrt(mapK)).toFixed(1)}" class="mp-pin-text" font-size="${(13 / Math.sqrt(mapK)).toFixed(1)}">${pin.items.length}</text>` : '';
-        return `<g class="mp-pin${mapSelPin === i ? ' mp-pin-sel' : ''}" data-pin="${i}"><circle cx="${pin.x.toFixed(1)}" cy="${pin.y.toFixed(1)}" r="${r.toFixed(1)}"></circle>${badge}</g>`;
+        const badge = pin.items.length > 1 ? `<text x="${pin.x.toFixed(1)}" y="${(pin.y + 8.5 / Math.sqrt(mapK)).toFixed(1)}" class="mp-pin-text" font-size="${(24 / Math.sqrt(mapK)).toFixed(1)}">${pin.items.length}</text>` : '';
+        const label = showLabels ? `<text x="${(pin.x + r + 5 / mapK).toFixed(1)}" y="${(pin.y + 11 / mapK).toFixed(1)}" class="mp-pin-label" font-size="${(32 / mapK).toFixed(1)}">${escapeHtml(pin.label.slice(0, 10))}</text>` : '';
+        return `<g class="mp-pin${mapSelPin === i ? ' mp-pin-sel' : ''}" data-pin="${i}"><circle cx="${pin.x.toFixed(1)}" cy="${pin.y.toFixed(1)}" r="${r.toFixed(1)}"></circle>${badge}</g>${label}`;
       }).join('');
-      svg.innerHTML = `<g id="map-g" transform="translate(${mapTX} ${mapTY}) scale(${mapK})">${paths}${pinSvg}</g>`;
+      const prefLabels = mapK >= 1.8 ? MAP_PREFS
+        .filter(p => (counts[p.name] || 0) > 0 || mapK >= 3)
+        .map(p => `<text x="${mapX(p.c[0]).toFixed(1)}" y="${(mapY(p.c[1]) - 16 / mapK).toFixed(1)}" class="mp-pref-label" font-size="${(28 / mapK).toFixed(1)}">${prefShort(p.name)}</text>`)
+        .join('') : '';
+      svg.innerHTML = `<g id="map-g" transform="translate(${mapTX} ${mapTY}) scale(${mapK})">${paths}${prefLabels}${pinSvg}</g>`;
       const prefCount = Object.keys(counts).length;
       const total = Object.values(counts).reduce((a, b) => a + b, 0);
       document.getElementById('map-total').textContent = `${total}献・${prefCount}都道府県`;
@@ -2786,7 +2830,9 @@ ${jsonShape}`;
       document.getElementById('map-mode-places').className = mapMode === 'places'
         ? 'flex-1 h-11 rounded-full bg-[#8A6D34] dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
         : 'flex-1 h-11 rounded-full border border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone text-[13px] font-bold transition';
-      if (mapSelPin >= 0 && pins[mapSelPin]) {
+      if (mapSheetOverride) {
+        renderMapSheet(mapSheetOverride.title, mapSheetOverride.items);
+      } else if (mapSelPin >= 0 && pins[mapSelPin]) {
         const pin = pins[mapSelPin];
         renderMapSheet(pin.label + (pin.pref ? `（${pin.pref}）` : ''), pin.items);
       } else if (mapSelPref) {
@@ -2821,13 +2867,13 @@ ${jsonShape}`;
         </div>
         ${items.length ? rows : '<p class="text-[13px] text-washi-stone dark:text-sumi-stone mt-2">県やピンをタップすると、その地域の記録が出ます。</p>'}`;
     }
-    function setMapMode(mode) { mapMode = mode; mapSelPref = ''; mapSelPin = -1; renderMap(); }
+    function setMapMode(mode) { mapMode = mode; mapSelPref = ''; mapSelPin = -1; mapSheetOverride = null; renderMap(); }
     function applyMapTransform() {
       const g = document.getElementById('map-g');
       if (g) g.setAttribute('transform', `translate(${mapTX} ${mapTY}) scale(${mapK})`);
     }
     function zoomMap(dir) {
-      const nk = Math.min(6, Math.max(1, mapK * (dir > 0 ? 1.4 : 1 / 1.4)));
+      const nk = Math.min(14, Math.max(1, mapK * (dir > 0 ? 1.5 : 1 / 1.5)));
       const cx = MAP_W / 2, cy = MAP_H / 2;
       mapTX = cx - (cx - mapTX) * (nk / mapK);
       mapTY = cy - (cy - mapTY) * (nk / mapK);
@@ -2864,7 +2910,7 @@ ${jsonShape}`;
           const [a, b] = [...pointers.values()];
           const dist = Math.hypot(a.x - b.x, a.y - b.y);
           if (lastDist > 0) {
-            const nk = Math.min(6, Math.max(1, mapK * dist / lastDist));
+            const nk = Math.min(14, Math.max(1, mapK * dist / lastDist));
             const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
             mapTX = cx - (cx - mapTX) * (nk / mapK);
             mapTY = cy - (cy - mapTY) * (nk / mapK);
@@ -2877,10 +2923,27 @@ ${jsonShape}`;
         const wasTap = pointers.size === 1 && moved < 6;
         pointers.delete(e.pointerId);
         if (wasTap && downTarget) {
+          const clusterEl = downTarget.closest ? downTarget.closest('[data-cluster]') : null;
           const pinEl = downTarget.closest ? downTarget.closest('[data-pin]') : null;
           const prefEl = downTarget.closest ? downTarget.closest('[data-pref]') : null;
-          if (pinEl) { mapSelPin = Number(pinEl.dataset.pin); mapSelPref = ''; renderMap(); }
-          else if (prefEl) { mapSelPref = prefEl.dataset.pref; mapSelPin = -1; renderMap(); }
+          if (clusterEl) {
+            const c = mapClusterCache[Number(clusterEl.dataset.cluster)];
+            if (c) {
+              if (mapK < 13) {
+                const nk = Math.min(14, mapK * 2.2);
+                mapTX = MAP_W / 2 - c.x * nk;
+                mapTY = MAP_H / 2 - c.y * nk;
+                mapK = nk;
+                mapSheetOverride = null;
+              } else {
+                const items = c.members.flatMap(mi => mapPinsCache[mi].items);
+                mapSheetOverride = { title: mapPinsCache[c.members[0]].label + ` ほか${c.members.length - 1}か所`, items };
+              }
+              renderMap();
+            }
+          }
+          else if (pinEl) { mapSelPin = Number(pinEl.dataset.pin); mapSelPref = ''; mapSheetOverride = null; renderMap(); }
+          else if (prefEl) { mapSelPref = prefEl.dataset.pref; mapSelPin = -1; mapSheetOverride = null; renderMap(); }
         }
         if (pointers.size === 0 && mapK > 1) renderMap();
         downTarget = null;
@@ -2893,9 +2956,11 @@ ${jsonShape}`;
       document.getElementById('list-counts').classList.add('hidden');
       document.getElementById('log-list-container').classList.add('hidden');
       document.getElementById('map-view').classList.remove('hidden');
-      document.getElementById('nav-list-label').className = 'font-mincho text-[15px] text-washi-stone dark:text-sumi-stone';
+      document.getElementById('nav-list-label').className = 'font-mincho text-[11px] text-washi-stone dark:text-sumi-stone';
+      document.getElementById('nav-list-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
       document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px]';
-      document.getElementById('nav-map-label').className = 'font-mincho text-[15px] font-bold text-washi-ink dark:text-sumi-ink';
+      document.getElementById('nav-map-label').className = 'font-mincho text-[11px] font-bold text-washi-ink dark:text-sumi-ink';
+      document.getElementById('nav-map-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
       document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16]';
       window.scrollTo({ top: 0 });
       initMapGestures();
@@ -2906,9 +2971,11 @@ ${jsonShape}`;
       document.getElementById('list-controls').classList.remove('hidden');
       document.getElementById('list-counts').classList.remove('hidden');
       document.getElementById('log-list-container').classList.remove('hidden');
-      document.getElementById('nav-map-label').className = 'font-mincho text-[15px] text-washi-stone dark:text-sumi-stone';
+      document.getElementById('nav-map-label').className = 'font-mincho text-[11px] text-washi-stone dark:text-sumi-stone';
+      document.getElementById('nav-map-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
       document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px]';
-      document.getElementById('nav-list-label').className = 'font-mincho text-[15px] font-bold text-washi-ink dark:text-sumi-ink';
+      document.getElementById('nav-list-label').className = 'font-mincho text-[11px] font-bold text-washi-ink dark:text-sumi-ink';
+      document.getElementById('nav-list-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
       document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16]';
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
