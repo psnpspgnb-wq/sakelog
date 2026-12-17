@@ -181,7 +181,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.6.2
+            SAKElog v1.6.3
           </p>
         </div>
       </div>
@@ -314,7 +314,7 @@
         <button
           type="button"
           onclick="openCameraCaptureFlow(true)"
-          class="w-[68px] h-[68px] -mt-7 rounded-full bg-[#1C1B18] dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
+          class="w-[68px] h-[68px] -mt-7 rounded-full bg-[#8A6D34] dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
           aria-label="カメラで撮影して記録"
         >
           <span class="font-mincho text-[19px] font-bold">撮</span>
@@ -435,7 +435,7 @@
               <button
                 type="button"
                 onclick="openCameraCaptureFlow(false)"
-                class="h-14 bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold active:scale-98 transition shadow-xs"
+                class="h-14 bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold active:scale-98 transition shadow-xs"
               >
                 <i data-lucide="camera" class="w-4 h-4"></i>
                 <span>カメラで撮影</span>
@@ -657,7 +657,7 @@
           <button
             type="button"
             onclick="saveRecord()"
-            class="w-full h-16 rounded-2xl bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg font-mincho font-bold text-[17px] flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
+            class="w-full h-16 rounded-2xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg font-mincho font-bold text-[17px] flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
           >
             <i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i>
             <span>酒録に保存する</span>
@@ -729,7 +729,7 @@
             <button
               type="button"
               onclick="shareRecordToLine(currentDetailId)"
-              class="w-full h-14 rounded-full bg-[#1C1B18] dark:bg-[#E8E2D4] text-white dark:text-[#141311] font-bold text-[15px] flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] transition"
+              class="w-full h-14 rounded-full bg-[#8A6D34] dark:bg-[#E8E2D4] text-white dark:text-[#141311] font-bold text-[15px] flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] transition"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2C6.48 2 2 5.58 2 10c0 3.95 3.55 7.26 8.35 7.89.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.88-3.46 8.02-5.93C21.37 13.3 22 11.73 22 10c0-4.42-4.48-8-10-8zm-3.85 10.6H6.1c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v3.7h1.55c.28 0 .5.22.5.5s-.22.5-.5.5zm1.73-.5c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm4.32 0c0 .22-.14.41-.35.48-.05.01-.1.02-.15.02-.16 0-.31-.08-.4-.21l-2.16-2.94v2.65c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.22.14-.41.35-.48.21-.07.44.01.56.19l2.15 2.93V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm3.45-2.6c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55c.28 0 .5.22.5.5s-.22.5-.5.5H15.6c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5h2.05c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55z"/>
@@ -776,7 +776,7 @@
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             <span>削除</span>
           </button>
-          <button onclick="editCurrentDetailRecord()" class="flex-1 h-14 rounded-full bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg text-[15px] font-bold flex items-center justify-center gap-2">
+          <button onclick="editCurrentDetailRecord()" class="flex-1 h-14 rounded-full bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-[15px] font-bold flex items-center justify-center gap-2">
             <i data-lucide="edit-3" class="w-4 h-4"></i>
             <span>この記録を編集</span>
           </button>
@@ -837,7 +837,7 @@
                 <button
                   type="button"
                   onclick="saveApiKeyFromInput()"
-                  class="h-12 px-5 rounded-xl bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold shrink-0"
+                  class="h-12 px-5 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold shrink-0"
                 >
                   保存
                 </button>
@@ -893,7 +893,7 @@
                   <button
                     type="button"
                     onclick="pickCustomSaveFolder()"
-                    class="w-full h-12 rounded-xl bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold flex items-center justify-center gap-2 active:scale-98 transition"
+                    class="w-full h-12 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold flex items-center justify-center gap-2 active:scale-98 transition"
                   >
                     <i data-lucide="folder-plus" class="w-4 h-4"></i>
                     <span>保存先フォルダを選択する</span>
@@ -939,7 +939,7 @@
             <p id="install-guide-text" class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">
               iPhone：Safariの共有ボタン →「ホーム画面に追加」。Android：Chromeのメニュー →「アプリをインストール」または「ホーム画面に追加」。
             </p>
-            <button type="button" id="install-app-btn" onclick="promptInstallApp()" class="hidden w-full h-12 rounded-xl bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold items-center justify-center gap-2">
+            <button type="button" id="install-app-btn" onclick="promptInstallApp()" class="hidden w-full h-12 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold items-center justify-center gap-2">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>この端末にインストール</span>
             </button>
@@ -947,12 +947,12 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.6.2｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.6.3｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
         <div class="p-5 bg-washi-card dark:bg-sumi-card border-t border-washi-border dark:border-sumi-border shrink-0">
-          <button onclick="closeSettingsModal()" class="w-full h-12 rounded-xl bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg font-bold text-sm">
+          <button onclick="closeSettingsModal()" class="w-full h-12 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg font-bold text-sm">
             設定を閉じる
           </button>
         </div>
@@ -2902,7 +2902,7 @@ ${jsonShape}`;
       document.querySelectorAll('.memo-tag').forEach(btn => {
         const active = parts.includes(btn.dataset.tag);
         btn.className = active
-          ? 'memo-tag h-11 px-4 rounded-full bg-[#1C1B18] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold'
+          ? 'memo-tag h-11 px-4 rounded-full bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold'
           : 'memo-tag h-11 px-4 rounded-full bg-washi-subtle dark:bg-sumi-subtle text-sm text-washi-ink dark:text-sumi-ink';
       });
     }
