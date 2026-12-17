@@ -187,7 +187,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.5.4
+            SAKElog v1.5.5
           </p>
         </div>
       </div>
@@ -947,7 +947,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.5.4｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.5.5｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1101,6 +1101,7 @@
     let liveCameraStream = null;
     let shouldOpenNewModalAfterCamera = false;
     let splashTimeoutId = null;
+    let splashReshown = false;
 
     let currentSort = 'date';
     let onlyLimited = false;
@@ -1136,7 +1137,7 @@
       }, 1400);
       setTimeout(() => {
         const s = document.getElementById('splash-screen');
-        if (s && !s.classList.contains('hidden')) { s.style.pointerEvents = 'none'; s.classList.add('hidden'); }
+        if (s && !splashReshown && !s.classList.contains('hidden')) { s.style.pointerEvents = 'none'; s.classList.add('hidden'); }
       }, 3500);
     });
 
@@ -1155,11 +1156,14 @@
     function showSplashScreen() {
       const splash = document.getElementById('splash-screen');
       if (!splash) return;
+      splashReshown = true;
       splash.classList.remove('hidden');
       splash.style.pointerEvents = '';
       requestAnimationFrame(() => splash.style.opacity = '1');
       if (splashTimeoutId) clearTimeout(splashTimeoutId);
-      splashTimeoutId = setTimeout(() => hideSplashScreen(), 2200);
+      splashTimeoutId = null;
+      // No auto-hide when re-shown: stays until tapped so the version at the
+      // bottom can be read for inquiries.
     }
 
     function buzz(ms = 10) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
