@@ -1,9 +1,11 @@
 // SAKElog Service Worker — app shell precache + runtime cache for CDN assets
-const CACHE_VERSION = 'sakelog-v19';
+const CACHE_VERSION = 'sakelog-v21';
 const OCR_CACHE = 'sakelog-ocr-assets-v1';
 const APP_SHELL = [
   './',
   './index.html',
+  './vendor/tailwind.js',
+  './vendor/lucide.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -11,30 +13,58 @@ const APP_SHELL = [
   './icons/apple-touch-icon.png',
   './icons/icon.svg'
 ];
-// CDN essentials the app needs to render. Pre-cached best-effort at install so the
-// app keeps working offline (and after the GitHub Pages site is withdrawn) even
-// if the very first visit is the only online one.
-const CDN_ESSENTIALS = [
-  'https://cdn.tailwindcss.com',
-  'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js',
-  'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap'
-];
+// Tailwind and Lucide are self-hosted under ./vendor/ (precached with the app
+// shell): the Tailwind CDN answers with a redirect and no CORS headers, so a
+// Service Worker fetch can never precache it and a first-visit-then-offline
+// launch used to lose all styling.
+//
+// Fonts still come from Google Fonts. The stylesheet references ~973 subset
+// files (~20MB); precaching all of them made first install slow and heavy.
+// Instead the SW precaches the stylesheet plus the kana/latin subsets, the
+// page caches the subsets it actually used, and the runtime handler below
+// caches any other subset fetched while online.
+const FONTS_CSS_URL = 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&display=swap';
+const CORE_FONT_RANGES = [[0x0000, 0x00FF], [0x2000, 0x206F], [0x3000, 0x30FF], [0xFF00, 0xFFEF]];
+
+// Google Fonts subsets are frequency slices whose unicode-range lists mix
+// kana punctuation with kanji, so "intersects core" would match half of the
+// 973 files. Precache only subsets that lie entirely in the core ranges;
+// kanji subsets are cached by the page as they are used and by the runtime
+// handler on later online loads.
+function unicodeRangeIsCore(rangeText) {
+  if (!rangeText) return true;
+  let seen = false;
+  for (const part of rangeText.split(',')) {
+    const m = part.trim().match(/^U\+([0-9A-F?]+)(?:-([0-9A-F]+))?$/i);
+    if (!m) continue;
+    seen = true;
+    let lo, hi;
+    if (m[1].includes('?')) { lo = parseInt(m[1].replace(/\?/g, '0'), 16); hi = parseInt(m[1].replace(/\?/g, 'F'), 16); }
+    else { lo = parseInt(m[1], 16); hi = m[2] ? parseInt(m[2], 16) : lo; }
+    if (!CORE_FONT_RANGES.some(([a, b]) => a <= lo && hi <= b)) return false;
+  }
+  return seen;
+}
 
 async function precacheCdnEssentials(cache) {
-  await Promise.allSettled(CDN_ESSENTIALS.map(async (url) => {
-    const res = await fetch(url);
+  try {
+    const res = await fetch(FONTS_CSS_URL);
     if (!res || !(res.ok || res.type === 'opaque')) return;
-    await cache.put(url, res.clone());
-    // For the Google Fonts stylesheet, also cache the font files it references.
-    if (url.includes('fonts.googleapis.com')) {
-      const css = await res.clone().text();
-      const fontUrls = [...css.matchAll(/url\((https:[^)]+)\)/g)].map((m) => m[1]);
-      await Promise.allSettled(fontUrls.map(async (fontUrl) => {
-        const fontRes = await fetch(fontUrl);
-        if (fontRes && (fontRes.ok || fontRes.type === 'opaque')) await cache.put(fontUrl, fontRes.clone());
-      }));
+    await cache.put(FONTS_CSS_URL, res.clone());
+    const css = await res.clone().text();
+    const fontUrls = [];
+    for (const block of css.matchAll(/@font-face\s*{([^}]*)}/g)) {
+      const body = block[1];
+      const src = body.match(/url\((https:[^)]+)\)/);
+      if (!src) continue;
+      const range = body.match(/unicode-range:\s*([^;]+);/);
+      if (unicodeRangeIsCore(range ? range[1] : null)) fontUrls.push(src[1]);
     }
-  }));
+    await Promise.allSettled(fontUrls.map(async (fontUrl) => {
+      const fontRes = await fetch(fontUrl);
+      if (fontRes && (fontRes.ok || fontRes.type === 'opaque')) await cache.put(fontUrl, fontRes.clone());
+    }));
+  } catch (e) {}
 }
 
 self.addEventListener('install', (event) => {
