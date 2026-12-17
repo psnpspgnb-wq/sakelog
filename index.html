@@ -181,7 +181,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.6.1
+            SAKElog v1.6.2
           </p>
         </div>
       </div>
@@ -685,9 +685,6 @@
           <!-- 写真：スクロールで流れ去る。タップで全画面拡大 -->
           <button type="button" onclick="openPhotoLightbox()" aria-label="ラベル写真を拡大表示" class="relative block w-full h-[300px] bg-white dark:bg-sumi-bg shrink-0 cursor-zoom-in">
             <img id="detail-photo" src="" alt="酒ラベル" class="w-full h-full object-contain" />
-            <span id="detail-limited-badge" class="hidden absolute top-3 left-3 px-3 py-1.5 rounded-full bg-white/92 dark:bg-[#141311]/92 text-washi-ink dark:text-sumi-ink font-mincho text-[12px] font-bold tracking-widest shadow-sm flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#84CC16] shrink-0"></span>限定ボトル
-            </span>
             <span class="absolute bottom-3 right-3 px-2.5 py-1.5 rounded-full bg-black/55 text-white text-[11px] font-bold flex items-center gap-1">
               <i data-lucide="expand" class="w-3.5 h-3.5"></i>
               タップで拡大
@@ -701,6 +698,7 @@
               <span class="mx-1">・</span>
               <span id="detail-brewery"></span>
             </p>
+            <p id="detail-limited-line" class="hidden mt-2 text-[13px] text-washi-stone dark:text-sumi-stone"><span class="inline-block w-2 h-2 rounded-full bg-[#84CC16] mr-1.5 align-middle"></span>限定ボトル</p>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2.5 text-[13px] text-washi-stone dark:text-sumi-stone">
               <span id="detail-stars" class="tracking-[0.08em]"></span>
               <span id="detail-date"></span>
@@ -949,7 +947,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.6.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.6.2｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -3014,7 +3012,7 @@ ${jsonShape}`;
       document.getElementById('detail-ai-notes').textContent = item.aiNotes || '特徴メモ未登録';
       document.getElementById('detail-memo').textContent = item.memo || '（メモなし）';
 
-      document.getElementById('detail-limited-badge').classList.toggle('hidden', !item.isLimited);
+      document.getElementById('detail-limited-line').classList.toggle('hidden', !item.isLimited);
       document.getElementById('detail-header-brand').textContent = item.brand;
       document.getElementById('detail-header-limited').classList.toggle('hidden', !item.isLimited);
       document.getElementById('detail-header-stars').innerHTML = Array.from({ length: 5 }, (_, i) =>
