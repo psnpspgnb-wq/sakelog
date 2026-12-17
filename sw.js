@@ -1,5 +1,5 @@
 // SAKElog Service Worker — app shell precache + runtime cache for CDN assets
-const CACHE_VERSION = 'sakelog-v11';
+const CACHE_VERSION = 'sakelog-v12';
 const APP_SHELL = [
   './',
   './index.html',

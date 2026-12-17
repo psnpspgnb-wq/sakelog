@@ -918,7 +918,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.4.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.4.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1890,11 +1890,16 @@ ${jsonShape}`;
     }
 
     function cleanOcrText(text) {
-      return (text || '')
+      let cleaned = (text || '')
         .replace(/\s+/g, '')
         .replace(/^[^\p{L}\p{N}]+/u, '')
         .replace(/[^\p{L}\p{N}]+$/u, '')
         .trim();
+      // 日本語テキストの前後に付いた英字ノイズ（狼祭w など）を取り除く
+      if (/[\u3040-\u30FF\u3400-\u9FFF]/.test(cleaned)) {
+        cleaned = cleaned.replace(/^[a-zA-Z]+/, '').replace(/[a-zA-Z]+$/, '');
+      }
+      return cleaned;
     }
 
     function extractOcrCandidates(lines) {
@@ -1934,6 +1939,8 @@ ${jsonShape}`;
       const SPEC_ONLY = /^(純米大吟醸|純米吟醸|大吟醸|吟醸|特別純米|純米|本醸造|普通酒|無濾過生原酒|無濾過|生原酒|生酒|原酒|限定|特約店限定)$/;
       const brands = cleaned
         .filter(l => !/酒造|醸造|株式会社/.test(l.text))
+        .filter(l => !/県/.test(l.text))
+        .filter(l => !(/[\u3400-\u9FFF]/.test(l.text) && /[\u3040-\u309F]/.test(l.text) && /[\u30A0-\u30FF]/.test(l.text)))
         .filter(l => !SPEC_ONLY.test(l.text))
         .filter(l => !(/米大吟醸|米吟醸/.test(l.text) && l.text.length <= 6))
         .filter(l => l.text.length >= 2 && l.text.length <= 10)
