@@ -1,5 +1,6 @@
 // SAKElog Service Worker — app shell precache + runtime cache for CDN assets
-const CACHE_VERSION = 'sakelog-v12';
+const CACHE_VERSION = 'sakelog-v13';
+const OCR_CACHE = 'sakelog-ocr-assets-v1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -22,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION && k !== OCR_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -34,6 +35,20 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache AI API or share endpoints
   if (url.hostname === 'generativelanguage.googleapis.com' || url.hostname === 'line.me') return;
+
+  // OCR assets (Tesseract.js): cache-first in a cache kept across app updates, so OCR works offline after first use
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('tesseract')) {
+    event.respondWith(
+      caches.open(OCR_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res && (res.ok || res.type === 'opaque')) cache.put(request, res.clone());
+        return res;
+      })
+    );
+    return;
+  }
 
   // Navigations: network first, fall back to cached shell (offline izakaya use)
   if (request.mode === 'navigate') {

@@ -534,6 +534,26 @@
             </button>
 
             <div class="bg-washi-card dark:bg-sumi-card p-5 rounded-2xl border border-washi-border dark:border-sumi-border">
+              <div class="flex items-center justify-between mb-3">
+                <label class="block text-[13px] font-mincho font-bold text-washi-stone dark:text-sumi-stone">飲んだ場所</label>
+                <button type="button" id="place-detect-btn" onclick="detectCurrentPlace()" class="h-10 px-3.5 rounded-full bg-ai-light dark:bg-kin-bright/15 text-ai dark:text-kin-bright text-[13px] font-bold flex items-center gap-1.5 active:scale-95 transition disabled:opacity-60">
+                  <i data-lucide="map-pin" class="w-4 h-4"></i>
+                  <span id="place-detect-btn-text">現在地を検知</span>
+                </button>
+              </div>
+              <input
+                type="text"
+                id="input-place"
+                placeholder="例：居酒屋○○・自宅（手入力も可）"
+                autocomplete="off"
+                class="w-full h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+              />
+              <p id="place-status" class="hidden mt-2 text-xs leading-relaxed text-washi-stone dark:text-sumi-stone"></p>
+              <div id="place-recent" class="hidden flex flex-wrap gap-2 mt-3"></div>
+              <p class="text-[11px] text-washi-stone dark:text-sumi-stone mt-2">位置情報はこの端末内にのみ保存されます</p>
+            </div>
+
+            <div class="bg-washi-card dark:bg-sumi-card p-5 rounded-2xl border border-washi-border dark:border-sumi-border">
               <label class="block text-[13px] font-mincho font-bold text-washi-stone dark:text-sumi-stone mb-3">メモ（タップで追加・もう一度で外す）</label>
               <div class="flex flex-wrap gap-2 mb-3" id="memo-tag-row">
                 <button type="button" data-tag="冷酒でスッキリ" onclick="toggleMemoTag(this)" class="memo-tag h-11 px-4 rounded-full bg-washi-subtle dark:bg-sumi-subtle text-sm text-washi-ink dark:text-sumi-ink">冷酒</button>
@@ -681,6 +701,11 @@
               <span id="detail-spec" class="px-2.5 py-0.5 rounded-md bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-washi-ink dark:text-sumi-ink"></span>
               <span id="detail-stars" class="hidden"></span>
             </div>
+            <p id="detail-place-row" class="hidden mt-2 text-[13px] text-washi-stone dark:text-sumi-stone flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              <span id="detail-place" class="font-bold text-washi-ink dark:text-sumi-ink"></span>
+              <a id="detail-place-map" href="#" target="_blank" rel="noopener" class="hidden text-ai dark:text-kin-bright font-bold underline">地図で見る</a>
+            </p>
           </div>
 
           <div class="px-6 pb-6 pt-3 space-y-5">
@@ -918,7 +943,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.4.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.5.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1021,6 +1046,7 @@
       {
         id: 'sake-1',
         brand: '花泉 本醸造',
+        place: '自宅',
         kana: 'はないずみ ほんじょうぞう',
         brewery: '花泉酒造（福島県南会津町）',
         spec: 'もち米四段仕込み',
@@ -1035,6 +1061,7 @@
       {
         id: 'sake-2',
         brand: 'ロ万 純米吟醸 もち米四段仕込み',
+        place: '地元の居酒屋',
         kana: 'ろまん じゅんまいぎんじょう',
         brewery: '花泉酒造（福島県南会津町）',
         spec: '純米吟醸・特約店限定',
@@ -1374,6 +1401,9 @@
         brandKey: computeBrandKey(brand, kana),
         brewery: String(r.brewery || '').trim(),
         spec: String(r.spec || '').trim(),
+        place: String(r.place || '').trim(),
+        lat: typeof r.lat === 'number' && Number.isFinite(r.lat) ? r.lat : null,
+        lng: typeof r.lng === 'number' && Number.isFinite(r.lng) ? r.lng : null,
         date: dateOk ? r.date : getTodayString(),
         isLimited: r.isLimited === true,
         rating: Number.isFinite(ratingNum) ? Math.min(5, Math.max(0, ratingNum)) : 0,
@@ -1575,7 +1605,7 @@
         openRecordModal();
       }
       setPhotoPreview(dataUrl);
-      runAiLabelAnalysis();
+      setTimeout(() => runAiLabelAnalysis(), 400);
     }
 
     function closeLiveCameraModal() {
@@ -1630,7 +1660,7 @@
           });
         }
         setPhotoPreview(dataUrl);
-        if (autoRunAi) runAiLabelAnalysis();
+        if (autoRunAi) setTimeout(() => runAiLabelAnalysis(), 400);
         else showToast('写真を読み込みました');
       } catch (e) {
         showToast('写真の読み込みに失敗しました');
@@ -1640,7 +1670,9 @@
     // =========================================================================
     // 6. 本物のAIラベル解析 ＋ インターネット検索（Google Search Grounding）
     // =========================================================================
+    let aiBusy = false;
     async function runAiLabelAnalysis() {
+      if (aiBusy) return;
       const btn = document.getElementById('ai-analyze-btn');
       const btnText = document.getElementById('ai-analyze-btn-text');
       const statusBox = document.getElementById('ai-status-box');
@@ -1666,6 +1698,7 @@
         return;
       }
 
+      aiBusy = true;
       btn.disabled = true;
       btnText.textContent = 'AIとネット情報で解析中...';
       statusMsg.textContent = '🔍 ラベル文字の読み取りとインターネット上の酒蔵・銘柄情報を検索しています...';
@@ -1728,66 +1761,90 @@ ${jsonShape}`;
               body: JSON.stringify(body)
             });
           } catch (e) {
-            if (e && e.name === 'AbortError') return { ok: false, kind: 'network', friendly: '通信がタイムアウトしました。電波の良い場所で再試行してください' };
-            return { ok: false, kind: 'network', friendly: '通信に失敗しました。電波の良い場所で再試行してください' };
+            if (e && e.name === 'AbortError') return { ok: false, kind: 'network', detail: '通信タイムアウト', friendly: '通信がタイムアウトしました。電波の良い場所で再試行してください' };
+            return { ok: false, kind: 'network', detail: '通信エラー', friendly: '通信に失敗しました。電波の良い場所で再試行してください' };
           } finally { clearTimeout(timeoutId); }
 
           if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
             const raw = (errData && errData.error && errData.error.message) || `HTTP ${response.status}`;
             const errStatus = (errData && errData.error && errData.error.status) || '';
+            const detail = `HTTP ${response.status}`;
             if (response.status === 404 || errStatus === 'NOT_FOUND' || /no longer available|not found/i.test(raw)) {
-              return { ok: false, kind: 'model', friendly: 'AIモデルが利用できませんでした。アプリを最新版に更新して再試行してください' };
+              return { ok: false, kind: 'model', detail, friendly: 'AIモデルが利用できませんでした。アプリを最新版に更新して再試行してください' };
             }
             if (response.status === 429 || errStatus === 'RESOURCE_EXHAUSTED' || /quota|limit: 0/i.test(raw)) {
-              return { ok: false, kind: 'quota', friendly: '無料枠の上限に達した可能性があります。少し時間をおいて再試行してください' };
+              return { ok: false, kind: 'quota', detail, friendly: '無料枠の上限に達した可能性があります。少し時間をおいて再試行してください' };
             }
             if (response.status === 403 || /api key|api_key/i.test(raw)) {
-              return { ok: false, kind: 'key', friendly: 'APIキーが無効か、利用権限がありません。設定画面でキーを確認してください' };
+              return { ok: false, kind: 'key', detail, friendly: 'APIキーが無効か、利用権限がありません。設定画面でキーを確認してください' };
             }
             if (response.status === 400) {
-              return { ok: false, kind: 'badrequest', friendly: 'AIへのリクエストが受け付けられませんでした。再試行してください' };
+              return { ok: false, kind: 'badrequest', detail, friendly: 'AIへのリクエストが受け付けられませんでした。再試行してください' };
             }
             if (response.status >= 500) {
-              return { ok: false, kind: 'server', friendly: 'AI側で一時的なエラーが発生しました。少し時間をおいて再試行してください' };
+              return { ok: false, kind: 'server', detail, friendly: 'AI側で一時的なエラーが発生しました。少し時間をおいて再試行してください' };
             }
-            return { ok: false, kind: 'other', friendly: raw };
+            return { ok: false, kind: 'other', detail, friendly: raw };
           }
 
           const result = await response.json().catch(() => null);
           const text = (result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts)
             ? result.candidates[0].content.parts.map(part => part.text || '').join('\n').trim()
             : '';
-          if (!text) return { ok: false, kind: 'empty', friendly: 'AIからの応答が空でした' };
+          if (!text) return { ok: false, kind: 'empty', detail: '応答が空', friendly: 'AIからの応答が空でした' };
           return { ok: true, text };
         };
 
         // 検索連携つき → 連携なし → 予備モデルの順に試す（無料枠では検索連携が使えない場合があるため）
-        const attempts = [
+        let lastFriendly = 'AI解析に失敗しました';
+        const runAttempts = async (attemptList) => {
+          let lastKind = '';
+          let lastDetail = '';
+          for (let i = 0; i < attemptList.length; i++) {
+            const attempt = attemptList[i];
+            if (i > 0) statusMsg.textContent = '🔍 別の方法で再試行しています...';
+            const r = await callGemini(attempt.model, attempt.grounding);
+            if (r.ok) {
+              const candidate = extractJsonFromAiResponse(r.text);
+              if (candidate) return { parsed: candidate, usedGrounding: attempt.grounding };
+              lastKind = 'empty'; lastDetail = '応答の解析失敗'; lastFriendly = 'AI応答の解析に失敗しました';
+              continue;
+            }
+            lastKind = r.kind; lastDetail = r.detail || ''; lastFriendly = r.friendly;
+            console.warn(`[SAKElog AI] ${attempt.model} grounding=${attempt.grounding} failed: ${r.kind} ${lastDetail}`);
+            if (r.kind === 'key') break;
+            if (r.kind === 'model') {
+              while (i + 1 < attemptList.length && attemptList[i + 1].model === attempt.model) i++;
+            }
+            if (r.kind === 'network' && i + 1 < attemptList.length) {
+              await new Promise(res => setTimeout(res, window.__aiRetryDelayMs != null ? window.__aiRetryDelayMs : 800));
+            }
+          }
+          return { parsed: null, lastKind, lastDetail };
+        };
+
+        let outcome = await runAttempts([
           { model: AI_MODELS[0], grounding: true },
           { model: AI_MODELS[0], grounding: false },
           { model: AI_MODELS[1], grounding: false }
-        ];
-        let parsed = null;
-        let usedGrounding = false;
-        let lastFriendly = 'AI解析に失敗しました';
-        for (let i = 0; i < attempts.length; i++) {
-          const attempt = attempts[i];
-          if (i > 0) statusMsg.textContent = '🔍 別の方法で再試行しています...';
-          const r = await callGemini(attempt.model, attempt.grounding);
-          if (r.ok) {
-            const candidate = extractJsonFromAiResponse(r.text);
-            if (candidate) { parsed = candidate; usedGrounding = attempt.grounding; break; }
-            lastFriendly = 'AI応答の解析に失敗しました';
-            continue;
-          }
-          lastFriendly = r.friendly;
-          if (r.kind === 'key' || r.kind === 'network') break;
-          if (r.kind === 'model') {
-            while (i + 1 < attempts.length && attempts[i + 1].model === attempt.model) i++;
-          }
+        ]);
+        const RETRYABLE_KINDS = ['quota', 'server', 'empty', 'network', 'badrequest', 'other'];
+        if (!outcome.parsed && RETRYABLE_KINDS.includes(outcome.lastKind)) {
+          // 撮影直後の一時的な通信の乱れやAI側の混雑は、少し待つと通ることが多いため自動で再試行する
+          statusMsg.textContent = '🔍 少し待って再試行しています...';
+          await new Promise(res => setTimeout(res, window.__aiRetryDelayMs != null ? window.__aiRetryDelayMs : 2500));
+          outcome = await runAttempts([
+            { model: AI_MODELS[0], grounding: false },
+            { model: AI_MODELS[1], grounding: false }
+          ]);
         }
-        if (!parsed) throw new Error(lastFriendly);
+        if (!outcome.parsed) {
+          const detail = outcome.lastDetail ? `（詳細：${outcome.lastDetail}）` : '';
+          throw new Error(`${lastFriendly}${detail}`);
+        }
+        const parsed = outcome.parsed;
+        const usedGrounding = outcome.usedGrounding;
 
         applyAiResultToForm(parsed);
         const detailsEl = document.getElementById('record-details');
@@ -1802,8 +1859,104 @@ ${jsonShape}`;
         const msg = err && err.name === 'AbortError' ? '通信がタイムアウトしました。電波の良い場所で再試行してください' : err.message;
         statusMsg.textContent = `❌ AI解析エラー: ${msg}（手入力・下のGoogle検索ボタンでも記録できます）`;
       } finally {
+        aiBusy = false;
         btn.disabled = false;
         btnText.textContent = 'AIで銘柄を読み取る';
+      }
+    }
+
+    // ===== 飲んだ場所（現在地検知＋手入力） =====
+    let currentPlaceCoords = null;
+    let placeDetectBusy = false;
+
+    function setPlaceStatus(text) {
+      const el = document.getElementById('place-status');
+      if (!el) return;
+      if (text) { el.textContent = text; el.classList.remove('hidden'); }
+      else el.classList.add('hidden');
+    }
+
+    function renderRecentPlaces() {
+      const wrap = document.getElementById('place-recent');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+      const seen = [];
+      [...sakeLogs]
+        .sort((a, b) => String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))
+        .forEach(item => {
+          const place = (item.place || '').trim();
+          if (place && !seen.includes(place)) seen.push(place);
+        });
+      const places = seen.slice(0, 5);
+      if (!places.length) { wrap.classList.add('hidden'); return; }
+      places.forEach(place => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = place;
+        b.className = 'px-3 py-1.5 rounded-full bg-washi-subtle dark:bg-sumi-subtle text-[13px] font-bold text-washi-ink dark:text-sumi-ink active:scale-95 transition';
+        b.addEventListener('click', () => {
+          document.getElementById('input-place').value = place;
+          const rec = sakeLogs.find(x => (x.place || '').trim() === place && typeof x.lat === 'number' && typeof x.lng === 'number');
+          currentPlaceCoords = rec ? { lat: rec.lat, lng: rec.lng } : null;
+          setPlaceStatus('');
+          buzz(8);
+        });
+        wrap.appendChild(b);
+      });
+      wrap.classList.remove('hidden');
+    }
+
+    function pickPlaceNameFromGeocode(data) {
+      if (!data) return '';
+      const a = data.address || {};
+      const named = data.name || a.amenity || a.shop || a.tourism || a.leisure || a.building || '';
+      if (named) return named;
+      const area = [a.suburb || a.neighbourhood || a.quarter || '', a.city || a.town || a.village || a.county || ''].filter(Boolean).join(' ');
+      if (area) return area;
+      return (data.display_name || '').split(',')[0].trim();
+    }
+
+    async function detectCurrentPlace() {
+      if (placeDetectBusy) return;
+      const btn = document.getElementById('place-detect-btn');
+      const btnText = document.getElementById('place-detect-btn-text');
+      if (!navigator.geolocation) {
+        setPlaceStatus('この端末では位置情報を取得できません。手入力してください。');
+        return;
+      }
+      placeDetectBusy = true;
+      btn.disabled = true;
+      btnText.textContent = '検知中...';
+      setPlaceStatus('現在地を検知しています...');
+      try {
+        const pos = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+        });
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        currentPlaceCoords = { lat, lng };
+        setPlaceStatus('場所の名前を取得しています...');
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=ja`;
+        const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!res.ok) throw new Error('geocode-failed');
+        const data = await res.json();
+        const name = pickPlaceNameFromGeocode(data);
+        if (name) {
+          document.getElementById('input-place').value = name;
+          setPlaceStatus(`「${name}」を入力しました（手で直せます）。`);
+          buzz(10);
+        } else {
+          setPlaceStatus('地名を取得できませんでした。場所を手入力してください。');
+        }
+      } catch (err) {
+        console.warn('[SAKElog place]', err);
+        if (err && err.code === 1) setPlaceStatus('位置情報が許可されていません。端末の設定で許可するか、手入力してください。');
+        else if (err && (err.code === 2 || err.code === 3)) setPlaceStatus('現在地を取得できませんでした。電波の良い場所で再試行するか、手入力してください。');
+        else setPlaceStatus('場所の名前を取得できませんでした。手入力してください。');
+      } finally {
+        placeDetectBusy = false;
+        btn.disabled = false;
+        btnText.textContent = '現在地を検知';
       }
     }
 
@@ -1840,6 +1993,26 @@ ${jsonShape}`;
         script.onerror = () => reject(new Error('load-failed'));
         document.head.appendChild(script);
       });
+    }
+
+    const OCR_ASSET_URLS = [
+      'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/tesseract.min.js',
+      'https://cdn.jsdelivr.net/npm/tesseract.js@7/dist/worker.min.js',
+      'https://cdn.jsdelivr.net/npm/tesseract.js-core@7/tesseract-core-simd-lstm.wasm.js',
+      'https://cdn.jsdelivr.net/npm/tesseract.js-core@7/tesseract-core-simd-lstm.wasm',
+      'https://cdn.jsdelivr.net/npm/tesseract.js-core@7/tesseract-core-relaxedsimd-lstm.wasm.js',
+      'https://cdn.jsdelivr.net/npm/tesseract.js-core@7/tesseract-core-relaxedsimd-lstm.wasm',
+      'https://cdn.jsdelivr.net/npm/tesseract.js-core@7/tesseract-core-lstm.wasm.js',
+      'https://cdn.jsdelivr.net/npm/tesseract.js-core@7/tesseract-core-lstm.wasm',
+      'https://cdn.jsdelivr.net/npm/@tesseract.js-data/jpn/4.0.0_best_int/jpn.traineddata.gz',
+      'https://cdn.jsdelivr.net/npm/@tesseract.js-data/jpn_vert/4.0.0_best_int/jpn_vert.traineddata.gz'
+    ];
+    let ocrAssetsWarmed = false;
+    function warmOcrAssets() {
+      // オフラインでもOCRを使えるよう、必要な部品を端末のキャッシュへ保存する（Service Worker経由）
+      if (ocrAssetsWarmed) return Promise.resolve();
+      ocrAssetsWarmed = true;
+      return Promise.allSettled(OCR_ASSET_URLS.map(url => fetch(url).catch(() => null)));
     }
 
     async function getOcrWorker(statusMsg) {
@@ -2070,6 +2243,7 @@ ${jsonShape}`;
 
         const result = extractOcrCandidates(lines);
         renderOcrCandidates(result);
+        warmOcrAssets();
         if (result.brands.length || result.spec || result.breweries.length) {
           statusMsg.textContent = '✨ 読み取りました。候補をタップすると入力されます（間違いを含むことがあるので確認してください）。';
           buzz(12);
@@ -2137,6 +2311,7 @@ ${jsonShape}`;
         item.brewery ? `■ 蔵元：${item.brewery}` : '',
         item.spec ? `■ 特定名称：${item.spec}` : '',
         `■ 飲んだ日：${formatJapaneseDate(item.date)}`,
+        item.place ? `■ 場所：${item.place}` : '',
         `■ 評価：${stars}`,
         tasteLine,
         item.memo ? `\n📝 メモ：\n${item.memo}` : '',
@@ -2369,7 +2544,7 @@ ${jsonShape}`;
       let filtered = sakeLogs.filter(item => {
         if (onlyLimited && !item.isLimited) return false;
         if (!query) return true;
-        const target = normalizeForMatch(`${item.brand} ${item.kana || ''} ${item.brewery || ''} ${item.spec || ''} ${item.memo || ''} ${item.aiNotes || ''}`);
+        const target = normalizeForMatch(`${item.brand} ${item.kana || ''} ${item.brewery || ''} ${item.spec || ''} ${item.place || ''} ${item.memo || ''} ${item.aiNotes || ''}`);
         return target.includes(normalizedQuery);
       });
 
@@ -2467,6 +2642,7 @@ ${jsonShape}`;
                 <p class="text-[13px] text-washi-stone dark:text-sumi-stone truncate mt-0.5">
                   ${escapeHtml(item.brewery || '蔵元未設定')}
                 </p>
+                ${item.place ? `<p class="text-[12px] text-washi-stone dark:text-sumi-stone truncate mt-0.5 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-ai dark:text-kin-bright"></i>${escapeHtml(item.place)}</p>` : ''}
               </div>
 
               <div class="mt-2">
@@ -2499,6 +2675,8 @@ ${jsonShape}`;
         date: document.getElementById('input-date').value,
         brewery: document.getElementById('input-brewery').value,
         spec: document.getElementById('input-spec').value,
+        place: document.getElementById('input-place').value,
+        placeCoords: currentPlaceCoords,
         aiNotes: document.getElementById('input-ai-notes').value,
         memo: document.getElementById('input-memo').value,
         limited: currentRecordLimited,
@@ -2532,6 +2710,8 @@ ${jsonShape}`;
         document.getElementById('input-date').value = editItem.date || getTodayString();
         document.getElementById('input-brewery').value = editItem.brewery || '';
         document.getElementById('input-spec').value = editItem.spec || '';
+        document.getElementById('input-place').value = editItem.place || '';
+        currentPlaceCoords = (typeof editItem.lat === 'number' && typeof editItem.lng === 'number') ? { lat: editItem.lat, lng: editItem.lng } : null;
         document.getElementById('input-ai-notes').value = editItem.aiNotes || '';
         document.getElementById('input-memo').value = editItem.memo || '';
         setRecordLimitedState(!!editItem.isLimited);
@@ -2546,6 +2726,8 @@ ${jsonShape}`;
         document.getElementById('input-date').value = getTodayString();
         document.getElementById('input-brewery').value = '';
         document.getElementById('input-spec').value = '';
+        document.getElementById('input-place').value = '';
+        currentPlaceCoords = null;
         document.getElementById('input-ai-notes').value = '';
         document.getElementById('input-memo').value = '';
         setRecordLimitedState(false);
@@ -2554,6 +2736,8 @@ ${jsonShape}`;
         setPhotoPreview('');
       }
 
+      setPlaceStatus('');
+      renderRecentPlaces();
       document.getElementById('ai-status-box').classList.add('hidden');
       document.getElementById('brand-error').classList.add('hidden');
       const detailsEl = document.getElementById('record-details');
@@ -2695,6 +2879,9 @@ ${jsonShape}`;
         brandKey: computeBrandKey(brand, kanaVal),
         brewery: document.getElementById('input-brewery').value.trim(),
         spec: document.getElementById('input-spec').value.trim(),
+        place: document.getElementById('input-place').value.trim(),
+        lat: document.getElementById('input-place').value.trim() && currentPlaceCoords ? currentPlaceCoords.lat : null,
+        lng: document.getElementById('input-place').value.trim() && currentPlaceCoords ? currentPlaceCoords.lng : null,
         date: document.getElementById('input-date').value || getTodayString(),
         isLimited: currentRecordLimited,
         rating: currentRecordRating,
@@ -2746,6 +2933,17 @@ ${jsonShape}`;
       document.getElementById('detail-brewery').textContent = item.brewery || '蔵元情報なし';
       document.getElementById('detail-date').textContent = formatJapaneseDate(item.date);
       document.getElementById('detail-spec').textContent = item.spec || '日本酒';
+      const placeRow = document.getElementById('detail-place-row');
+      if (item.place) {
+        document.getElementById('detail-place').textContent = item.place;
+        const mapLink = document.getElementById('detail-place-map');
+        const query = (typeof item.lat === 'number' && typeof item.lng === 'number') ? `${item.lat},${item.lng}` : item.place;
+        mapLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+        mapLink.classList.remove('hidden');
+        placeRow.classList.remove('hidden');
+      } else {
+        placeRow.classList.add('hidden');
+      }
       document.getElementById('detail-ai-notes').textContent = item.aiNotes || '特徴メモ未登録';
       document.getElementById('detail-memo').textContent = item.memo || '（メモなし）';
 
