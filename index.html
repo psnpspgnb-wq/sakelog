@@ -204,7 +204,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.1
+            SAKElog v1.7.2
           </p>
         </div>
       </div>
@@ -1042,7 +1042,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.2｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2839,7 +2839,7 @@ ${jsonShape}`;
         renderMapSheet(mapSelPref, mapItemsForPref(mapSelPref));
       } else {
         const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
-        if (top) renderMapSheet(top[0], mapItemsForPref(top[0]));
+        if (top) { mapSelPref = top[0]; renderMapSheet(top[0], mapItemsForPref(top[0])); }
         else renderMapSheet('まだ地図に載る記録がありません', []);
       }
     }
@@ -2872,13 +2872,37 @@ ${jsonShape}`;
       const g = document.getElementById('map-g');
       if (g) g.setAttribute('transform', `translate(${mapTX} ${mapTY}) scale(${mapK})`);
     }
+    function clampMapPan() {
+      if (mapK <= 1) { mapTX = 0; mapTY = 0; return; }
+      mapTX = Math.min(150, Math.max(MAP_W - MAP_W * mapK - 150, mapTX));
+      mapTY = Math.min(130, Math.max(MAP_H - MAP_H * mapK - 130, mapTY));
+    }
+    function mapZoomTarget() {
+      if (mapSelPin >= 0 && mapPinsCache[mapSelPin]) return { x: mapPinsCache[mapSelPin].x, y: mapPinsCache[mapSelPin].y };
+      if (mapSelPref) {
+        const p = MAP_PREFS.find(x => x.name === mapSelPref);
+        if (p) return { x: mapX(p.c[0]), y: mapY(p.c[1]) };
+      }
+      if (mapPinsCache.length) {
+        let sx = 0, sy = 0, sw = 0;
+        mapPinsCache.forEach(pin => { const w = pin.items.length; sx += pin.x * w; sy += pin.y * w; sw += w; });
+        return { x: sx / sw, y: sy / sw };
+      }
+      return { x: MAP_W / 2, y: MAP_H / 2 };
+    }
     function zoomMap(dir) {
       const nk = Math.min(14, Math.max(1, mapK * (dir > 0 ? 1.5 : 1 / 1.5)));
-      const cx = MAP_W / 2, cy = MAP_H / 2;
-      mapTX = cx - (cx - mapTX) * (nk / mapK);
-      mapTY = cy - (cy - mapTY) * (nk / mapK);
+      if (dir > 0) {
+        const target = mapZoomTarget();
+        mapTX = MAP_W / 2 - target.x * nk;
+        mapTY = MAP_H / 2 - target.y * nk;
+      } else {
+        const cx = MAP_W / 2, cy = MAP_H / 2;
+        mapTX = cx - (cx - mapTX) * (nk / mapK);
+        mapTY = cy - (cy - mapTY) * (nk / mapK);
+      }
       mapK = nk;
-      if (mapK === 1) { mapTX = 0; mapTY = 0; }
+      clampMapPan();
       renderMap();
     }
     function initMapGestures() {
@@ -2914,7 +2938,7 @@ ${jsonShape}`;
             const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
             mapTX = cx - (cx - mapTX) * (nk / mapK);
             mapTY = cy - (cy - mapTY) * (nk / mapK);
-            mapK = nk; moved += 10; applyMapTransform();
+            mapK = nk; moved += 10; clampMapPan(); applyMapTransform();
           }
           lastDist = dist;
         }
@@ -2945,7 +2969,7 @@ ${jsonShape}`;
           else if (pinEl) { mapSelPin = Number(pinEl.dataset.pin); mapSelPref = ''; mapSheetOverride = null; renderMap(); }
           else if (prefEl) { mapSelPref = prefEl.dataset.pref; mapSelPin = -1; mapSheetOverride = null; renderMap(); }
         }
-        if (pointers.size === 0 && mapK > 1) renderMap();
+        if (pointers.size === 0 && mapK > 1) { clampMapPan(); renderMap(); }
         downTarget = null;
       };
       svg.addEventListener('pointerup', endPointer);
