@@ -943,7 +943,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.5.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.5.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1107,6 +1107,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       await loadFromStorage();
+      migrateSamplePlaces();
       applyTheme(appSettings.theme);
       updateSettingsUI();
       renderLogList();
@@ -1415,6 +1416,19 @@
         updatedAt: r.updatedAt || r.createdAt || now,
         schemaVersion: SCHEMA_VERSION
       };
+    }
+
+    function migrateSamplePlaces() {
+      // 旧バージョンで保存されたサンプル記録に場所を補う（v1.5の場所表示を既存端末でも見えるように）
+      const SAMPLE_PLACES = { 'sake-1': '自宅', 'sake-2': '地元の居酒屋' };
+      let changed = false;
+      sakeLogs.forEach(item => {
+        if (SAMPLE_PLACES[item.id] && !(item.place || '').trim()) {
+          item.place = SAMPLE_PLACES[item.id];
+          changed = true;
+        }
+      });
+      if (changed) saveLogsToLocalStorage();
     }
 
     async function loadFromStorage() {
