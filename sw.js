@@ -1,5 +1,5 @@
 // SAKElog Service Worker — app shell precache + runtime cache for CDN assets
-const CACHE_VERSION = 'sakelog-v27';
+const CACHE_VERSION = 'sakelog-v28';
 const OCR_CACHE = 'sakelog-ocr-assets-v1';
 const APP_SHELL = [
   './',
@@ -111,7 +111,15 @@ self.addEventListener('fetch', (event) => {
   // Navigations: network first, fall back to cached shell (offline izakaya use).
   // A non-OK response (e.g. 404 after the site is withdrawn) must not replace
   // the cached shell — serve the cache instead so installed apps keep working.
+  // Only navigations to the app shell itself (scope root or index.html) may
+  // refresh or fall back to the cached shell. A direct navigation to an
+  // asset under the scope (e.g. icons/icon-512.png) must pass through
+  // untouched: caching it under './index.html' would overwrite the shell
+  // with asset bytes and break the next offline launch.
   if (request.mode === 'navigate') {
+    const scopePath = new URL(self.registration.scope).pathname;
+    const isShellNav = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
+    if (!isShellNav) return;
     event.respondWith(
       fetch(request)
         .then((res) => {
