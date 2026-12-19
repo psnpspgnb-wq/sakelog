@@ -158,6 +158,16 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+    /* v1.7.4: 狭い画面（〜380px）でヘッダーが枠内に収まるよう調整 */
+    @media (max-width: 380px) {
+      header { padding-left: 16px !important; padding-right: 16px !important; }
+      #header-emblem { width: 30px; height: 30px; }
+      #header-title { font-size: 23px !important; }
+    }
+    /* v1.7.4: AI解析中のスピナー */
+    .ai-spinner { width: 16px; height: 16px; border-radius: 9999px; border: 2px solid rgba(138,109,52,.25); border-top-color: #8A6D34; animation: ai-spin .8s linear infinite; flex-shrink: 0; }
+    .dark .ai-spinner { border-color: rgba(201,164,76,.25); border-top-color: #C9A44C; }
+    @keyframes ai-spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body class="bg-[#EDEAE2] dark:bg-[#0B0A09] text-washi-ink dark:text-sumi-ink min-h-screen flex justify-center">
@@ -204,7 +214,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.3
+            SAKElog v1.7.4
           </p>
         </div>
       </div>
@@ -214,7 +224,7 @@
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md px-6 pt-6 pb-3 transition-colors">
       <div class="flex items-start justify-between">
         <button onclick="showSplashScreen()" class="text-left group" title="起動画面を表示">
-          <span class="font-oldmincho text-[27px] font-bold tracking-[0.14em] text-washi-ink dark:text-sumi-ink leading-none block">
+          <span id="header-title" class="font-oldmincho text-[27px] font-bold tracking-[0.14em] text-washi-ink dark:text-sumi-ink leading-none block">
             SAKElog
           </span>
           <span class="block text-[11px] font-mincho text-washi-stone dark:text-sumi-stone tracking-[0.28em] mt-2">
@@ -234,17 +244,15 @@
 
           <button
             onclick="openSettingsModal()"
-            class="h-12 px-2 flex items-center gap-1.5 active:scale-95 transition"
-            aria-label="保存フォルダとAI設定"
+            class="relative w-12 h-12 flex items-center justify-center text-washi-ink dark:text-sumi-ink active:scale-95 transition"
+            aria-label="設定（Gemini APIキーの登録と使い方）"
+            title="設定"
           >
-            <span id="header-ai-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-            <span id="header-ai-label" class="text-[12px] font-bold text-washi-stone dark:text-sumi-stone max-w-[72px] truncate">
-              AI未設定
-            </span>
-            <i data-lucide="settings-2" class="w-5 h-5 text-washi-stone dark:text-sumi-stone"></i>
+            <i data-lucide="settings" class="w-[22px] h-[22px]"></i>
+            <span id="header-ai-dot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-[#141311]"></span>
           </button>
 
-          <svg width="40" height="40" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+          <svg id="header-emblem" width="40" height="40" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
             <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" class="fill-[#1C1B18] dark:fill-[#E8E2D4]"/>
             <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" class="fill-[#9E7B2F] dark:fill-[#C9A44C]"/>
             <circle cx="60" cy="79" r="17.5" class="fill-[#84CC16] dark:fill-[#A3E635]"/>
@@ -363,8 +371,7 @@
           class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="一覧を表示"
         >
-          <span id="nav-list-icon" class="text-washi-ink dark:text-sumi-ink leading-none"><i data-lucide="list" class="w-[22px] h-[22px]"></i></span>
-          <span id="nav-list-label" class="font-mincho text-[11px] font-bold text-washi-ink dark:text-sumi-ink">一覧</span>
+          <span id="nav-list-icon" class="text-washi-ink dark:text-sumi-ink leading-none"><i data-lucide="list" class="w-[26px] h-[26px]"></i></span>
           <span id="nav-list-dot" class="w-[7px] h-[7px] rounded-full bg-[#84CC16]"></span>
         </button>
 
@@ -374,8 +381,7 @@
           class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="酒の地図を表示"
         >
-          <span id="nav-map-icon" class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="map" class="w-[22px] h-[22px]"></i></span>
-          <span id="nav-map-label" class="font-mincho text-[11px] text-washi-stone dark:text-sumi-stone">地図</span>
+          <span id="nav-map-icon" class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="map" class="w-[26px] h-[26px]"></i></span>
           <span id="nav-map-dot" class="w-[7px] h-[7px]"></span>
         </button>
 
@@ -394,8 +400,7 @@
           class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="写真なしで手入力で記録"
         >
-          <span class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="notebook-pen" class="w-[22px] h-[22px]"></i></span>
-          <span class="font-mincho text-[11px] text-washi-stone dark:text-sumi-stone">記録</span>
+          <span class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="notebook-pen" class="w-[26px] h-[26px]"></i></span>
           <span class="w-[7px] h-[7px]"></span>
         </button>
       </div>
@@ -540,6 +545,10 @@
               </button>
 
               <div id="ai-status-box" class="hidden p-3 rounded-xl bg-washi-subtle dark:bg-sumi-subtle border border-washi-border dark:border-sumi-border text-xs leading-relaxed">
+                <div id="ai-progress" class="hidden items-center gap-2.5 mb-1.5" role="status" aria-live="polite">
+                  <span class="ai-spinner" aria-hidden="true"></span>
+                  <span id="ai-progress-text" class="text-washi-ink dark:text-sumi-ink font-bold text-[13px]">AI解析中…</span>
+                </div>
                 <p id="ai-status-msg" class="text-washi-ink dark:text-sumi-ink font-medium"></p>
                 <div id="ai-key-shortcut" class="hidden mt-2 flex items-center gap-3">
                   <button type="button" onclick="openSettingsModal()" class="text-ai dark:text-kin-bright font-bold underline">
@@ -902,6 +911,23 @@
         </div>
 
         <div id="settings-scroll" class="p-6 overflow-y-auto space-y-6 flex-1">
+          <!-- 0. 使い方（v1.7.4） -->
+          <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border space-y-2">
+            <h3 class="text-xs font-mincho font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-1.5">
+              <i data-lucide="book-open" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              使い方
+            </h3>
+            <ol class="text-xs text-washi-stone dark:text-sumi-stone leading-relaxed list-decimal pl-4 space-y-1">
+              <li>下の丸い「撮」ボタンでラベルを撮影し、好み度を選んで保存します。</li>
+              <li>AI解析を使う場合は、下の欄に無料のGemini APIキーを登録します（キーはこの端末内だけに保存されます）。</li>
+              <li>記録はこの端末内に保存されます。ときどき下の「書き出し」でバックアップしてください。</li>
+            </ol>
+            <a href="https://github.com/psnpspgnb-wq/sakelog/blob/main/GUIDE.md" target="_blank" rel="noopener noreferrer" class="text-xs text-ai dark:text-kin-bright underline font-medium inline-flex items-center gap-1">
+              <span>詳しい使い方ガイドを開く</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+
           <!-- 1. AI解析・インターネット検索設定（最重要） -->
           <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-kin/50 dark:border-kin-bright/50 space-y-3">
             <div class="flex items-center justify-between">
@@ -922,17 +948,17 @@
               <label class="block text-[11px] font-bold text-washi-ink dark:text-sumi-ink mb-1">
                 Gemini APIキー（この端末内にのみ保存）
               </label>
-              <div class="flex gap-2">
+              <div class="flex gap-2 w-full">
                 <input
                   type="password"
                   id="custom-api-key-input"
                   placeholder="AIzaSy..."
-                  class="flex-1 h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
+                  class="flex-1 min-w-0 h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
                 />
                 <button
                   type="button"
                   onclick="saveApiKeyFromInput()"
-                  class="h-12 px-5 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold shrink-0"
+                  class="h-12 px-4 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold shrink-0"
                 >
                   保存
                 </button>
@@ -1042,7 +1068,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.3｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.4｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1892,6 +1918,20 @@
       btn.disabled = true;
       btnText.textContent = 'AIとネット情報で解析中...';
       statusMsg.textContent = '🔍 ラベル文字の読み取りとインターネット上の酒蔵・銘柄情報を検索しています...';
+      // v1.7.4: 処理中であることと待ち時間の目安が分かる表示（スピナー＋経過時間＋段階）
+      const progressEl = document.getElementById('ai-progress');
+      const progressText = document.getElementById('ai-progress-text');
+      let aiStage = 'ラベルを読み取り中';
+      const aiStartedAt = Date.now();
+      const renderAiProgress = () => {
+        const sec = Math.floor((Date.now() - aiStartedAt) / 1000);
+        progressText.textContent = `AI解析中… ${aiStage}（経過 ${sec}秒／目安 30秒ほど）`;
+      };
+      progressEl.classList.remove('hidden');
+      progressEl.classList.add('flex');
+      renderAiProgress();
+      const aiTimer = setInterval(renderAiProgress, 1000);
+      const stopAiProgress = () => { clearInterval(aiTimer); progressEl.classList.add('hidden'); progressEl.classList.remove('flex'); };
 
       try {
         // 2026-12時点で旧モデル（2.5 Flash）は新規のAPIキーでは利用不可（404）のため現行モデルへ移行。
@@ -1994,7 +2034,7 @@ ${jsonShape}`;
           let lastDetail = '';
           for (let i = 0; i < attemptList.length; i++) {
             const attempt = attemptList[i];
-            if (i > 0) statusMsg.textContent = '🔍 別の方法で再試行しています...';
+            if (i > 0) { aiStage = '別の方法で再試行中'; renderAiProgress(); statusMsg.textContent = '🔍 別の方法で再試行しています...'; }
             const r = await callGemini(attempt.model, attempt.grounding);
             if (r.ok) {
               const candidate = extractJsonFromAiResponse(r.text);
@@ -2023,6 +2063,7 @@ ${jsonShape}`;
         const RETRYABLE_KINDS = ['quota', 'server', 'empty', 'network', 'badrequest', 'other'];
         if (!outcome.parsed && RETRYABLE_KINDS.includes(outcome.lastKind)) {
           // 撮影直後の一時的な通信の乱れやAI側の混雑は、少し待つと通ることが多いため自動で再試行する
+          aiStage = '少し待って再試行中'; renderAiProgress();
           statusMsg.textContent = '🔍 少し待って再試行しています...';
           await new Promise(res => setTimeout(res, window.__aiRetryDelayMs != null ? window.__aiRetryDelayMs : 2500));
           outcome = await runAttempts([
@@ -2050,6 +2091,7 @@ ${jsonShape}`;
         const msg = err && err.name === 'AbortError' ? '通信がタイムアウトしました。電波の良い場所で再試行してください' : err.message;
         statusMsg.textContent = `❌ AI解析エラー: ${msg}（手入力・下のGoogle検索ボタンでも記録できます）`;
       } finally {
+        stopAiProgress();
         aiBusy = false;
         btn.disabled = false;
         btnText.textContent = 'AIで銘柄を読み取る';
@@ -2867,7 +2909,28 @@ ${jsonShape}`;
         </div>
         ${items.length ? rows : '<p class="text-[13px] text-washi-stone dark:text-sumi-stone mt-2">県やピンをタップすると、その地域の記録が出ます。</p>'}`;
     }
-    function setMapMode(mode) { mapMode = mode; mapSelPref = ''; mapSelPin = -1; mapSheetOverride = null; renderMap(); }
+    function fitMapToMode() {
+      // v1.7.4: モード切替後は切替先の記録が見やすい範囲へ。記録がなければ日本全体へ戻す
+      const { counts, pins } = computeMapData();
+      const pts = pins.map(pin => ({ x: pin.x, y: pin.y }));
+      if (!pts.length) {
+        Object.keys(counts).forEach(name => {
+          const p = MAP_PREFS.find(x => x.name === name);
+          if (p) pts.push({ x: mapX(p.c[0]), y: mapY(p.c[1]) });
+        });
+      }
+      if (!pts.length) { mapK = 1; mapTX = 0; mapTY = 0; return; }
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      pts.forEach(pt => { minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x); minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y); });
+      const pad = 90;
+      const bw = Math.max(120, (maxX - minX) + pad * 2);
+      const bh = Math.max(120, (maxY - minY) + pad * 2);
+      mapK = Math.min(5, Math.max(1, Math.min(MAP_W / bw, MAP_H / bh)));
+      mapTX = MAP_W / 2 - ((minX + maxX) / 2) * mapK;
+      mapTY = MAP_H / 2 - ((minY + maxY) / 2) * mapK;
+      clampMapPan();
+    }
+    function setMapMode(mode) { mapMode = mode; mapSelPref = ''; mapSelPin = -1; mapSheetOverride = null; fitMapToMode(); renderMap(); }
     function applyMapTransform() {
       const g = document.getElementById('map-g');
       if (g) g.setAttribute('transform', `translate(${mapTX} ${mapTY}) scale(${mapK})`);
@@ -2980,10 +3043,8 @@ ${jsonShape}`;
       document.getElementById('list-counts').classList.add('hidden');
       document.getElementById('log-list-container').classList.add('hidden');
       document.getElementById('map-view').classList.remove('hidden');
-      document.getElementById('nav-list-label').className = 'font-mincho text-[11px] text-washi-stone dark:text-sumi-stone';
       document.getElementById('nav-list-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
       document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px]';
-      document.getElementById('nav-map-label').className = 'font-mincho text-[11px] font-bold text-washi-ink dark:text-sumi-ink';
       document.getElementById('nav-map-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
       document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16]';
       window.scrollTo({ top: 0 });
@@ -2995,10 +3056,8 @@ ${jsonShape}`;
       document.getElementById('list-controls').classList.remove('hidden');
       document.getElementById('list-counts').classList.remove('hidden');
       document.getElementById('log-list-container').classList.remove('hidden');
-      document.getElementById('nav-map-label').className = 'font-mincho text-[11px] text-washi-stone dark:text-sumi-stone';
       document.getElementById('nav-map-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
       document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px]';
-      document.getElementById('nav-list-label').className = 'font-mincho text-[11px] font-bold text-washi-ink dark:text-sumi-ink';
       document.getElementById('nav-list-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
       document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16]';
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3704,17 +3763,14 @@ ${jsonShape}`;
     function updateSettingsUI() {
       const hasKey = !!(appSettings.customApiKey && appSettings.customApiKey.trim().length > 10);
       const aiDot = document.getElementById('header-ai-dot');
-      const aiLabel = document.getElementById('header-ai-label');
       const settingsAiBadge = document.getElementById('settings-ai-badge');
 
       if (hasKey) {
-        aiDot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
-        aiLabel.textContent = 'AI解析有効';
+        aiDot.className = 'absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#141311]';
         settingsAiBadge.textContent = 'AI＋ネット検索 有効';
         settingsAiBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold';
       } else {
-        aiDot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
-        aiLabel.textContent = 'AI未設定';
+        aiDot.className = 'absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-[#141311]';
         settingsAiBadge.textContent = '未設定';
         settingsAiBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold';
       }

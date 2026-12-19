@@ -1,5 +1,5 @@
 // SAKElog Service Worker — app shell precache + runtime cache for CDN assets
-const CACHE_VERSION = 'sakelog-v28';
+const CACHE_VERSION = 'sakelog-v29';
 const OCR_CACHE = 'sakelog-ocr-assets-v1';
 const APP_SHELL = [
   './',
@@ -112,20 +112,27 @@ self.addEventListener('fetch', (event) => {
   // A non-OK response (e.g. 404 after the site is withdrawn) must not replace
   // the cached shell — serve the cache instead so installed apps keep working.
   // Only navigations to the app shell itself (scope root or index.html) may
-  // refresh or fall back to the cached shell. A direct navigation to an
-  // asset under the scope (e.g. icons/icon-512.png) must pass through
-  // untouched: caching it under './index.html' would overwrite the shell
-  // with asset bytes and break the next offline launch.
+  // refresh the cached shell. A direct navigation to an asset under the
+  // scope (e.g. icons/icon-512.png) must pass through untouched: caching it
+  // under './index.html' would overwrite the shell with asset bytes and
+  // break the next offline launch. Other page-like navigations under the
+  // scope (extensionless or .html paths) still fall back to the cached
+  // shell on a non-OK response, so installed apps keep launching after
+  // the site is withdrawn (v1.7.4: v1.7.3 narrowed this too far and a
+  // nonexistent path showed the host 404 instead of the app).
   if (request.mode === 'navigate') {
     const scopePath = new URL(self.registration.scope).pathname;
-    const isShellNav = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
-    if (!isShellNav) return;
+    const isShellPath = url.pathname === scopePath || url.pathname === scopePath + 'index.html';
+    const isAssetPath = /\.(png|jpe?g|gif|webp|svg|ico|js|mjs|css|json|webmanifest|woff2?|ttf|otf|txt|md|xml|pdf|map)$/i.test(url.pathname);
+    if (isAssetPath) return;
     event.respondWith(
       fetch(request)
         .then((res) => {
           if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+            if (isShellPath) {
+              const copy = res.clone();
+              caches.open(CACHE_VERSION).then((cache) => cache.put('./index.html', copy));
+            }
             return res;
           }
           return caches.match('./index.html').then((cached) => cached || res);
