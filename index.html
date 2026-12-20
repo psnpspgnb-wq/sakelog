@@ -116,6 +116,7 @@
       outline: 2px solid #9E7B2F; outline-offset: 2px;
     }
     .safe-bottom { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
+    .nav-safe-bottom { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)); }
     .mp-pref { stroke: #FFFFFF; stroke-width: 1.6; cursor: pointer; }
     .mp0 { fill: #F1EEE6; } .mp1 { fill: #E3D5B8; } .mp2 { fill: #C8A96A; } .mp3 { fill: #A8873F; } .mp4 { fill: #7E6224; }
     .mp-sel { stroke: #8A6D34; stroke-width: 3.2; }
@@ -214,7 +215,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.4
+            SAKElog v1.7.5
           </p>
         </div>
       </div>
@@ -223,53 +224,37 @@
     <!-- ヘッダー（案B「蔵の白」：白地・大きな明朝・墨の罫） -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md px-6 pt-6 pb-3 transition-colors">
       <div class="flex items-start justify-between">
-        <button onclick="showSplashScreen()" class="text-left group" title="起動画面を表示">
-          <span id="header-title" class="font-oldmincho text-[27px] font-bold tracking-[0.14em] text-washi-ink dark:text-sumi-ink leading-none block">
-            SAKElog
-          </span>
-          <span class="block text-[11px] font-mincho text-washi-stone dark:text-sumi-stone tracking-[0.28em] mt-2">
-            酒の一滴は血の一滴
-          </span>
-        </button>
-
-        <div class="flex items-center gap-1">
-          <button
-            onclick="toggleThemeMode()"
-            id="theme-toggle-btn"
-            class="w-12 h-12 flex items-center justify-center text-washi-ink dark:text-sumi-ink active:scale-95 transition" aria-label="白モードと黒モードを切り替える"
-            title="白モード / 黒モード切替"
-          >
-            <i id="theme-icon" data-lucide="moon" class="w-5 h-5 text-ai dark:text-kin-bright"></i>
-          </button>
-
-          <button
-            onclick="openSettingsModal()"
-            class="relative w-12 h-12 flex items-center justify-center text-washi-ink dark:text-sumi-ink active:scale-95 transition"
-            aria-label="設定（Gemini APIキーの登録と使い方）"
-            title="設定"
-          >
-            <i data-lucide="settings" class="w-[22px] h-[22px]"></i>
-            <span id="header-ai-dot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-[#141311]"></span>
-          </button>
-
-          <svg id="header-emblem" width="40" height="40" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
+        <button onclick="showSplashScreen()" class="text-left group flex items-center gap-2.5" title="起動画面を表示">
+          <svg id="header-emblem" width="38" height="38" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0">
             <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" class="fill-[#1C1B18] dark:fill-[#E8E2D4]"/>
             <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" class="fill-[#9E7B2F] dark:fill-[#C9A44C]"/>
             <circle cx="60" cy="79" r="17.5" class="fill-[#84CC16] dark:fill-[#A3E635]"/>
             <rect x="38" y="103" width="44" height="4.4" rx="2.2" class="fill-[#1C1B18] dark:fill-[#E8E2D4]"/>
           </svg>
-        </div>
+          <span>
+            <span id="header-title" class="font-oldmincho text-[27px] font-bold tracking-[0.14em] text-washi-ink dark:text-sumi-ink leading-none block">
+              SAKElog
+            </span>
+            <span class="block text-[11px] font-mincho text-washi-stone dark:text-sumi-stone tracking-[0.28em] mt-2">
+              酒の一滴は血の一滴
+            </span>
+          </span>
+        </button>
+
+        <button
+          onclick="openSettingsModal()"
+          class="relative w-12 h-12 flex items-center justify-center text-washi-ink dark:text-sumi-ink active:scale-95 transition shrink-0"
+          aria-label="設定（Gemini APIキーの登録と使い方）"
+          title="設定"
+        >
+          <i data-lucide="settings" class="w-[22px] h-[22px]"></i>
+          <span id="header-ai-dot" class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-[#141311]"></span>
+        </button>
       </div>
 
       <div id="list-controls">
-      <div class="mt-5 flex items-end justify-between">
-        <span class="font-mincho text-[13px] tracking-[0.32em] text-washi-stone dark:text-sumi-stone">今夜の一献</span>
-        <span id="sort-indicator-label" class="text-[11px] tracking-wide text-washi-stone dark:text-sumi-stone">新しい順</span>
-      </div>
-      <div class="h-[2px] bg-[#1C1B18] dark:bg-[#E8E2D4] mt-2"></div>
-
       <!-- 検索バー（下線のみ） -->
-      <div class="mt-2 relative">
+      <div class="mt-4 relative">
         <i data-lucide="search" class="w-4 h-4 text-washi-stone dark:text-sumi-stone absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         <input
           type="text"
@@ -329,10 +314,10 @@
     </div>
 
     <!-- メイン酒ログ一覧 -->
-    <main id="log-list-container" class="flex-1 px-6 pt-1 pb-44"></main>
+    <main id="log-list-container" class="flex-1 px-6 pt-1 pb-36"></main>
 
     <!-- 酒の地図（v1.7.0） -->
-    <section id="map-view" class="hidden flex-1 px-6 pt-1 pb-44">
+    <section id="map-view" class="hidden flex-1 px-6 pt-1 pb-36">
       <div class="flex items-end justify-between">
         <span class="font-mincho text-[13px] tracking-[0.32em] text-washi-stone dark:text-sumi-stone">酒の地図</span>
         <span id="map-total" class="text-[11px] tracking-wide text-washi-stone dark:text-sumi-stone"></span>
@@ -364,7 +349,7 @@
 
     <!-- 下部バー（案B「蔵の白」：一覧／撮／記録） -->
     <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md border-t border-washi-border dark:border-sumi-border">
-      <div class="flex items-end justify-between px-6 pt-2 safe-bottom">
+      <div class="flex items-end justify-between px-6 pt-2 nav-safe-bottom">
         <button
           type="button"
           onclick="showListView(true)"
@@ -928,6 +913,20 @@
             </a>
           </div>
 
+          <!-- 0.5 表示モード（v1.7.5） -->
+          <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border space-y-3">
+            <h3 class="text-xs font-mincho font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-1.5">
+              <i data-lucide="moon" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              表示モード
+            </h3>
+            <p class="text-xs text-washi-stone dark:text-sumi-stone leading-relaxed">ふだんはスマホの設定に合わせます。暗いお店では「黒」に固定すると眩しくありません。</p>
+            <div class="flex gap-2">
+              <button type="button" id="theme-mode-system" onclick="setThemeMode('system')">端末に合わせる</button>
+              <button type="button" id="theme-mode-light" onclick="setThemeMode('light')">白</button>
+              <button type="button" id="theme-mode-dark" onclick="setThemeMode('dark')">黒（ナイト）</button>
+            </div>
+          </div>
+
           <!-- 1. AI解析・インターネット検索設定（最重要） -->
           <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-kin/50 dark:border-kin-bright/50 space-y-3">
             <div class="flex items-center justify-between">
@@ -1068,7 +1067,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.4｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.5｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1278,7 +1277,7 @@
 
     let sakeLogs = [];
     let appSettings = {
-      theme: 'light',
+      themeMode: 'system', // 'system' | 'light' | 'dark'（v1.7.5: 既定は端末設定に追従）
       storageMode: 'local',
       customFolderName: '',
       customApiKey: ''
@@ -1639,8 +1638,8 @@
         const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS) || localStorage.getItem(STORAGE_KEY_SETTINGS_OLD);
         if (savedSettings) {
           appSettings = { ...appSettings, ...JSON.parse(savedSettings) };
-        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          appSettings.theme = 'dark'; // 初回は端末設定に追従（暗い店でも眩しくない）
+          // v1.7.5移行: 旧theme（手動切替の保存値）は使わず、端末追従を既定にする
+          if (!['system', 'light', 'dark'].includes(appSettings.themeMode)) appSettings.themeMode = 'system';
         }
       } catch (e) {}
       // 記録（IndexedDB優先 → 旧localStorageから移行 → 初回はサンプル）
@@ -1714,25 +1713,37 @@
     // =========================================================================
     // 4. テーマ切替
     // =========================================================================
-    function toggleThemeMode() {
-      const nextTheme = appSettings.theme === 'light' ? 'dark' : 'light';
-      appSettings.theme = nextTheme;
+    function effectiveTheme() {
+      if (appSettings.themeMode === 'light' || appSettings.themeMode === 'dark') return appSettings.themeMode;
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    function setThemeMode(mode) {
+      appSettings.themeMode = mode;
       saveSettingsToStorage();
-      applyTheme(nextTheme);
-      showToast(nextTheme === 'light' ? 'ホワイトモード（白和紙）に切り替えました' : 'ダークモード（墨色）に切り替えました');
+      applyTheme();
+      updateThemeModeUI();
+      showToast(mode === 'system' ? '表示はスマホの設定に合わせます' : mode === 'light' ? 'ホワイトモード（白和紙）に固定しました' : 'ナイトモード（墨色）に固定しました');
+    }
+    function updateThemeModeUI() {
+      ['system', 'light', 'dark'].forEach(m => {
+        const btn = document.getElementById('theme-mode-' + m);
+        if (!btn) return;
+        btn.className = appSettings.themeMode === m
+          ? 'flex-1 h-11 rounded-full bg-[#8A6D34] dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
+          : 'flex-1 h-11 rounded-full border border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone text-[13px] font-bold transition';
+      });
     }
 
-    function applyTheme(theme) {
+    function applyTheme() {
       const htmlEl = document.documentElement;
-      const iconEl = document.getElementById('theme-icon');
-      if (theme === 'dark') {
-        htmlEl.classList.add('dark');
-        if (iconEl) iconEl.setAttribute('data-lucide', 'sun');
-      } else {
-        htmlEl.classList.remove('dark');
-        if (iconEl) iconEl.setAttribute('data-lucide', 'moon');
-      }
-      lucide.createIcons();
+      htmlEl.classList.toggle('dark', effectiveTheme() === 'dark');
+    }
+    // 端末側の表示設定が変わったら、追従モードでは即座に反映する
+    if (window.matchMedia) {
+      const mq = window.matchMedia('(prefers-color-scheme: dark)');
+      const onSchemeChange = () => { if (appSettings.themeMode === 'system') applyTheme(); };
+      if (mq.addEventListener) mq.addEventListener('change', onSchemeChange);
+      else if (mq.addListener) mq.addListener(onSchemeChange);
     }
 
     // =========================================================================
@@ -3176,7 +3187,6 @@ ${jsonShape}`;
         }
       });
 
-      document.getElementById('sort-indicator-label').textContent = labels[mode];
       renderLogList();
     }
 
@@ -3761,6 +3771,7 @@ ${jsonShape}`;
     }
 
     function updateSettingsUI() {
+      updateThemeModeUI();
       const hasKey = !!(appSettings.customApiKey && appSettings.customApiKey.trim().length > 10);
       const aiDot = document.getElementById('header-ai-dot');
       const settingsAiBadge = document.getElementById('settings-ai-badge');
