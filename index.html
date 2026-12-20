@@ -137,11 +137,11 @@
     .mp-cluster circle { fill: #8A6D34; stroke: #FFFFFF; stroke-width: 2.4; cursor: pointer; }
     .mp-cluster-text { fill: #FFFFFF; text-anchor: middle; font-weight: 700; pointer-events: none; }
     .mp-pin-label { fill: #1C1B18; font-family: 'Shippori Mincho', serif; font-weight: 700; pointer-events: none; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
-    .mp-pref-label { fill: #8A7F6A; font-family: 'Shippori Mincho', serif; text-anchor: middle; pointer-events: none; }
+    .mp-pref-label { fill: #5F5540; font-family: 'Shippori Mincho', serif; font-weight: 700; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #FFFFFF; stroke-width: 3px; }
     .dark .mp-cluster circle { fill: #C9A44C; stroke: #141311; }
     .dark .mp-cluster-text { fill: #141311; }
     .dark .mp-pin-label { fill: #E8E2D4; stroke: #141311; }
-    .dark .mp-pref-label { fill: #9A8F79; }
+    .dark .mp-pref-label { fill: #D8CBA8; stroke: #141311; }
     details > summary { list-style: none; cursor: pointer; }
     .taste-grid { fill: none; stroke: #B9B2A4; stroke-opacity: 0.55; stroke-width: 1; }
     .dark .taste-grid { stroke: #55524B; }
@@ -217,7 +217,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.7
+            SAKElog v1.7.8
           </p>
         </div>
       </div>
@@ -1069,7 +1069,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.7｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.8｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2870,7 +2870,7 @@ ${jsonShape}`;
       }).join('');
       const prefLabels = mapK >= 1.8 ? MAP_PREFS
         .filter(p => (counts[p.name] || 0) > 0 || mapK >= 3)
-        .map(p => `<text x="${mapX(p.c[0]).toFixed(1)}" y="${(mapY(p.c[1]) - 16 / mapK).toFixed(1)}" class="mp-pref-label" font-size="${(28 / mapK).toFixed(1)}">${prefShort(p.name)}</text>`)
+        .map(p => `<text x="${mapX(p.c[0]).toFixed(1)}" y="${(mapY(p.c[1]) - 16 / mapK).toFixed(1)}" class="mp-pref-label" font-size="${(31 / mapK).toFixed(1)}">${prefShort(p.name)}</text>`)
         .join('') : '';
       svg.innerHTML = `<g id="map-g" transform="translate(${mapTX} ${mapTY}) scale(${mapK})">${paths}${prefLabels}${pinSvg}</g>`;
       const prefCount = Object.keys(counts).length;
