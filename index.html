@@ -119,13 +119,15 @@
     .nav-safe-bottom { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)); }
     .mp-pref { stroke: #FFFFFF; stroke-width: 1.6; cursor: pointer; }
     .mp0 { fill: #F1EEE6; } .mp1 { fill: #E3D5B8; } .mp2 { fill: #C8A96A; } .mp3 { fill: #A8873F; } .mp4 { fill: #7E6224; }
+    .mp-lg0 { background: #F1EEE6; } .mp-lg1 { background: #E3D5B8; } .mp-lg2 { background: #C8A96A; } .mp-lg3 { background: #A8873F; } .mp-lg4 { background: #7E6224; }
+    .dark .mp-lg0 { background: #3A3630; } .dark .mp-lg1 { background: #6B5732; } .dark .mp-lg2 { background: #9A7A3E; } .dark .mp-lg3 { background: #C09A4A; } .dark .mp-lg4 { background: #DDBB62; }
     .mp-sel { stroke: #8A6D34; stroke-width: 3.2; }
     .mp-pin circle { fill: #FFFFFF; stroke: #1C1B18; stroke-width: 2.4; cursor: pointer; }
     .mp-pin-sel circle { fill: #8A6D34; stroke: #FFFFFF; }
     .mp-pin-text { fill: #1C1B18; text-anchor: middle; font-weight: 700; pointer-events: none; }
     .mp-pin-sel .mp-pin-text { fill: #FFFFFF; }
     .dark .mp-pref { stroke: #141311; }
-    .dark .mp0 { fill: #242220; } .dark .mp1 { fill: #4A3E28; } .dark .mp2 { fill: #7A6234; } .dark .mp3 { fill: #A8873F; } .dark .mp4 { fill: #C9A44C; }
+    .dark .mp0 { fill: #3A3630; } .dark .mp1 { fill: #6B5732; } .dark .mp2 { fill: #9A7A3E; } .dark .mp3 { fill: #C09A4A; } .dark .mp4 { fill: #DDBB62; }
     .dark .mp-sel { stroke: #E8E2D4; }
     .dark .mp-pin circle { fill: #141311; stroke: #E8E2D4; }
     .dark .mp-pin-sel circle { fill: #C9A44C; stroke: #141311; }
@@ -215,7 +217,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.5
+            SAKElog v1.7.6
           </p>
         </div>
       </div>
@@ -336,11 +338,11 @@
       </div>
       <div class="flex items-center gap-2 mt-1">
         <span class="text-[11px] text-washi-stone dark:text-sumi-stone">献数</span>
-        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border" style="background:#F1EEE6"></span>
-        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border" style="background:#E3D5B8"></span>
-        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border" style="background:#C8A96A"></span>
-        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border" style="background:#A8873F"></span>
-        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border" style="background:#7E6224"></span>
+        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border mp-lg0"></span>
+        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border mp-lg1"></span>
+        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border mp-lg2"></span>
+        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border mp-lg3"></span>
+        <span class="w-7 h-3.5 border border-washi-border dark:border-sumi-border mp-lg4"></span>
         <span class="text-[11px] text-washi-stone dark:text-sumi-stone">少 → 多</span>
       </div>
       <p id="map-unplaced" class="text-[11px] text-washi-stone dark:text-sumi-stone mt-2 leading-relaxed"></p>
@@ -1067,7 +1069,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.5｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.6｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
