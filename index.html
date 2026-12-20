@@ -217,7 +217,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.9
+            SAKElog v1.7.10
           </p>
         </div>
       </div>
@@ -226,7 +226,14 @@
     <!-- ヘッダー（案B「蔵の白」：白地・大きな明朝・墨の罫） -->
     <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md px-6 pt-6 pb-3 transition-colors">
       <div class="flex items-start justify-between">
-        <button onclick="showSplashScreen()" class="text-left group flex items-start gap-3" title="起動画面を表示">
+        <button onclick="showSplashScreen()" class="text-left group flex items-start gap-1.5" title="起動画面を表示">
+          <!-- 案L1: エンブレムを左に置き、間隔6px・高さ40pxで文字ブロックの中央に合わせる（viewBoxを実描画範囲に切り抜き） -->
+          <svg id="header-emblem" viewBox="0 26 120 81.4" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0" style="height:40px;width:auto;margin-top:6.5px">
+            <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" class="fill-[#1C1B18] dark:fill-[#E8E2D4]"/>
+            <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" class="fill-[#9E7B2F] dark:fill-[#C9A44C]"/>
+            <circle cx="60" cy="79" r="17.5" class="fill-[#84CC16] dark:fill-[#A3E635]"/>
+            <rect x="38" y="103" width="44" height="4.4" rx="2.2" class="fill-[#1C1B18] dark:fill-[#E8E2D4]"/>
+          </svg>
           <span>
             <span id="header-title" class="font-oldmincho text-[27px] font-bold tracking-[0.14em] text-washi-ink dark:text-sumi-ink leading-none block">
               SAKElog
@@ -235,13 +242,6 @@
               酒の一滴は血の一滴
             </span>
           </span>
-          <!-- 案A2: 屋根の頂点をタイトル文字の頂点に、台座の下端をサブタイトルの底辺に合わせる（viewBoxを実描画範囲に切り抜き） -->
-          <svg id="header-emblem" viewBox="0 26 120 81.4" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="shrink-0" style="height:45px;width:auto;margin-top:4px">
-            <path d="M14 54 L60 26 L106 54 L97 54 L60 35 L23 54 Z" class="fill-[#1C1B18] dark:fill-[#E8E2D4]"/>
-            <rect x="57.8" y="33" width="4.4" height="31" rx="2.2" class="fill-[#9E7B2F] dark:fill-[#C9A44C]"/>
-            <circle cx="60" cy="79" r="17.5" class="fill-[#84CC16] dark:fill-[#A3E635]"/>
-            <rect x="38" y="103" width="44" height="4.4" rx="2.2" class="fill-[#1C1B18] dark:fill-[#E8E2D4]"/>
-          </svg>
         </button>
 
         <button
@@ -1070,7 +1070,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.9｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.10｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 

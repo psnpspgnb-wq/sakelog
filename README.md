@@ -5,7 +5,7 @@ Android / iPhone 両対応。居酒屋の暗めの席でも片手で使える和
 
 - アプリ: https://psnpspgnb-wq.github.io/sakelog/
 - 使い方: [GUIDE.md](./GUIDE.md)
-- リリースノート: [CHANGELOG.md](./CHANGELOG.md)（現在のリリース版 v1.7.9）
+- リリースノート: [CHANGELOG.md](./CHANGELOG.md)（現在のリリース版 v1.7.10）
 - 仕様メモ: [docs/SPEC.md](./docs/SPEC.md)
 
 ## 主な機能
