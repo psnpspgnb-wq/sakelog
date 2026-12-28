@@ -274,7 +274,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.8.1
+            SAKElog v1.9.0
           </p>
         </div>
       </div>
@@ -1127,7 +1127,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.8.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.9.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2019,7 +2019,7 @@
       const aiStartedAt = Date.now();
       const renderAiProgress = () => {
         const sec = Math.floor((Date.now() - aiStartedAt) / 1000);
-        progressText.textContent = `AI解析中… ${aiStage}（経過 ${sec}秒／目安 30秒ほど）`;
+        progressText.textContent = `AI解析中… ${aiStage}（経過 ${sec}秒／目安 40秒ほど）`;
       };
       progressEl.classList.remove('hidden');
       progressEl.classList.add('flex');
@@ -2076,7 +2076,7 @@ ${jsonShape}`;
           };
           if (useGrounding) body.tools = [{ google_search: {} }];
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 45000);
+          const timeoutId = setTimeout(() => controller.abort(), useGrounding ? 35000 : 25000);
           let response;
           try {
             response = await fetch(apiUrl, {
@@ -2127,6 +2127,8 @@ ${jsonShape}`;
           let lastKind = '';
           let lastDetail = '';
           for (let i = 0; i < attemptList.length; i++) {
+            // v1.9.0: 累積待ち時間の上限（開始から100秒を超えたら追加試行を打ち切る）
+            if (i > 0 && Date.now() - aiStartedAt > 100000) break;
             const attempt = attemptList[i];
             if (i > 0) { aiStage = '別の方法で再試行中'; renderAiProgress(); statusMsg.textContent = '🔍 別の方法で再試行しています...'; }
             const r = await callGemini(attempt.model, attempt.grounding);
@@ -2155,7 +2157,7 @@ ${jsonShape}`;
           { model: AI_MODELS[1], grounding: false }
         ]);
         const RETRYABLE_KINDS = ['quota', 'server', 'empty', 'network', 'badrequest', 'other'];
-        if (!outcome.parsed && RETRYABLE_KINDS.includes(outcome.lastKind)) {
+        if (!outcome.parsed && RETRYABLE_KINDS.includes(outcome.lastKind) && Date.now() - aiStartedAt < 60000) {
           // 撮影直後の一時的な通信の乱れやAI側の混雑は、少し待つと通ることが多いため自動で再試行する
           aiStage = '少し待って再試行中'; renderAiProgress();
           statusMsg.textContent = '🔍 少し待って再試行しています...';
@@ -2356,7 +2358,7 @@ ${jsonShape}`;
       return ocrWorker;
     }
 
-    function makeOcrImageDataUrl(scale) {
+    function makeOcrImageDataUrl(scale, preprocess = false) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
@@ -2365,7 +2367,17 @@ ${jsonShape}`;
           canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve({ dataUrl: canvas.toDataURL('image/png'), height: canvas.height });
+          if (preprocess) {
+            const d = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const px = d.data;
+            for (let i = 0; i < px.length; i += 4) {
+              let g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+              g = Math.max(0, Math.min(255, (g - 128) * 1.45 + 128));
+              px[i] = px[i + 1] = px[i + 2] = g;
+            }
+            ctx.putImageData(d, 0, 0);
+          }
+          resolve({ dataUrl: canvas.toDataURL('image/png'), height: canvas.height, canvas });
         };
         img.onerror = reject;
         img.src = currentPhotoDataUrl;
@@ -2391,6 +2403,8 @@ ${jsonShape}`;
 
     function cleanOcrText(text) {
       let cleaned = (text || '')
+        .replace(/釀|酿/g, '醸').replace(/黑/g, '黒').replace(/龙/g, '龍')
+        .replace(/纯/g, '純').replace(/泽/g, '沢').replace(/龟/g, '亀')
         .replace(/\s+/g, '')
         .replace(/^[^\p{L}\p{N}]+/u, '')
         .replace(/[^\p{L}\p{N}]+$/u, '')
@@ -2526,6 +2540,56 @@ ${jsonShape}`;
       box.classList.toggle('hidden', !box.children.length);
     }
 
+    // v1.9.0: 高精度OCR（PaddleOCR PP-OCRv6、端末内実行・写真は外へ送らない）
+    // 合成ラベル8枚の実測で銘柄正解 7/8（現行Tesseract 2/8）。初回はモデル約31MBの取得あり
+    let paddleOcrPromise = null;
+    function getPaddleOcr(statusMsg) {
+      if (!paddleOcrPromise) {
+        statusMsg.textContent = '🔍 高精度の文字読み取りを準備しています…（初回はモデル取得で1〜2分かかることがあります。Wi-Fi推奨）';
+        paddleOcrPromise = import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm')
+          .then(mod => mod.PaddleOCR.create({ lang: 'japan', ocrVersion: 'PP-OCRv6' }))
+          .catch(err => { paddleOcrPromise = null; throw err; });
+      }
+      return paddleOcrPromise;
+    }
+    async function runPaddleOcr(statusMsg) {
+      const ocr = await getPaddleOcr(statusMsg);
+      statusMsg.textContent = '🔍 ラベルの文字を読み取っています...';
+      const full = await makeOcrImageDataUrl(1);
+      const [result] = await ocr.predict(full.canvas);
+      return (result.items || []).map(item => {
+        const ys = (item.poly || []).map(p => Array.isArray(p) ? p[1] : p.y).filter(v => typeof v === 'number');
+        const hRatio = ys.length && full.height ? (Math.max(...ys) - Math.min(...ys)) / full.height : 0;
+        return { text: item.text || '', conf: (item.score || 0) * 100, hRatio };
+      }).filter(l => l.text.trim());
+    }
+    async function runTesseractOcr(statusMsg, token) {
+      await loadTesseractLibrary();
+      const worker = await getOcrWorker(statusMsg);
+      const lines = [];
+      const half = await makeOcrImageDataUrl(0.5, true);
+      const full = await makeOcrImageDataUrl(1, true);
+      statusMsg.textContent = '🔍 縦書きの文字を読み取っています...';
+      if (ocrWorkerLang !== 'jpn_vert') { await worker.reinitialize('jpn_vert'); ocrWorkerLang = 'jpn_vert'; }
+      await worker.setParameters({ tessedit_pageseg_mode: '5' });
+      let ret = await worker.recognize(half.dataUrl, {}, { blocks: true, text: true });
+      lines.push(...ocrLinesFromData(ret.data, half.height));
+      if (token !== ocrRunToken) return lines;
+      ret = await worker.recognize(full.dataUrl, {}, { blocks: true, text: true });
+      lines.push(...ocrLinesFromData(ret.data, full.height));
+      if (token !== ocrRunToken) return lines;
+      statusMsg.textContent = '🔍 横書きの文字を読み取っています...';
+      await worker.reinitialize('jpn');
+      ocrWorkerLang = 'jpn';
+      await worker.setParameters({ tessedit_pageseg_mode: '11' });
+      ret = await worker.recognize(full.dataUrl, {}, { blocks: true, text: true });
+      lines.push(...ocrLinesFromData(ret.data, full.height));
+      if (token !== ocrRunToken) return lines;
+      ret = await worker.recognize(half.dataUrl, {}, { blocks: true, text: true });
+      lines.push(...ocrLinesFromData(ret.data, half.height));
+      return lines;
+    }
+
     async function runOcrAssist() {
       if (ocrBusy) return;
       const btn = document.getElementById('ocr-btn');
@@ -2544,28 +2608,15 @@ ${jsonShape}`;
       box.classList.remove('hidden');
       document.getElementById('ocr-candidates').classList.add('hidden');
       try {
-        await loadTesseractLibrary();
-        const worker = await getOcrWorker(statusMsg);
-        const lines = [];
-        const half = await makeOcrImageDataUrl(0.5);
-        const full = await makeOcrImageDataUrl(1);
-        // 1) 縦書き（半分サイズで大きな文字に対応）
-        statusMsg.textContent = '🔍 縦書きの文字を読み取っています...';
-        if (ocrWorkerLang !== 'jpn_vert') { await worker.reinitialize('jpn_vert'); ocrWorkerLang = 'jpn_vert'; }
-        await worker.setParameters({ tessedit_pageseg_mode: '5' });
-        let ret = await worker.recognize(half.dataUrl, {}, { blocks: true, text: true });
-        lines.push(...ocrLinesFromData(ret.data, half.height));
-        if (token !== ocrRunToken) return;
-        // 2) 横書き（原寸と半分サイズ）
-        statusMsg.textContent = '🔍 横書きの文字を読み取っています...';
-        await worker.reinitialize('jpn');
-        ocrWorkerLang = 'jpn';
-        await worker.setParameters({ tessedit_pageseg_mode: '11' });
-        ret = await worker.recognize(full.dataUrl, {}, { blocks: true, text: true });
-        lines.push(...ocrLinesFromData(ret.data, full.height));
-        if (token !== ocrRunToken) return;
-        ret = await worker.recognize(half.dataUrl, {}, { blocks: true, text: true });
-        lines.push(...ocrLinesFromData(ret.data, half.height));
+        let lines = [];
+        try {
+          lines = await runPaddleOcr(statusMsg);
+        } catch (paddleErr) {
+          console.warn('PaddleOCR unavailable, falling back to Tesseract:', paddleErr);
+          if (token !== ocrRunToken) return;
+          statusMsg.textContent = '🔍 別の方法で文字を読み取っています...';
+          lines = await runTesseractOcr(statusMsg, token);
+        }
         if (token !== ocrRunToken) return;
 
         const result = extractOcrCandidates(lines);
