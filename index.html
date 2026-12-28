@@ -222,6 +222,12 @@
     /* 地図で選択中のピンの脈動 */
     .mp-pin-sel circle { animation: pinPulse 1.8s ease-in-out infinite; }
     @keyframes pinPulse { 0%, 100% { stroke-width: 2.4; } 50% { stroke-width: 4.2; } }
+    /* v1.8.1: シート開閉「障子の引き戸」（案1） */
+    .sheet-wrap { background-color: rgba(0,0,0,0); transition: background-color 0.42s ease; }
+    .sheet-wrap.sheet-open { background-color: rgba(0,0,0,0.6); }
+    .dark .sheet-wrap.sheet-open { background-color: rgba(0,0,0,0.8); }
+    .sheet-panel { transform: translateX(104%); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .sheet-wrap.sheet-open .sheet-panel { transform: translateX(0); }
   </style>
 </head>
 <body class="bg-[#EDEAE2] dark:bg-[#0B0A09] text-washi-ink dark:text-sumi-ink min-h-screen flex justify-center">
@@ -268,7 +274,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.8.0
+            SAKElog v1.8.1
           </p>
         </div>
       </div>
@@ -516,8 +522,8 @@
     </div>
 
     <!-- モーダル1: 新規記録 / 編集 -->
-    <div id="record-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
-      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
+    <div id="record-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-xs flex justify-center items-end sm:items-center">
+      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
           <h2 id="record-modal-title" class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2.5">
             <span class="w-1 h-5 bg-shu rounded-full"></span>
@@ -805,8 +811,8 @@
     </div>
 
     <!-- モーダル2: 酒ログ詳細ビュー（写真はスクロールし、スリムな固定ヘッダー＋下部アクションだけ残る） -->
-    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
-      <div class="w-full max-w-[430px] max-h-[94vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
+    <div id="detail-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-xs flex justify-center items-end sm:items-center">
+      <div class="w-full max-w-[430px] max-h-[94vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <!-- スリム固定ヘッダー：銘柄と閉じる・好み度だけ常時表示 -->
         <div id="detail-header" class="shrink-0 h-[56px] px-3 bg-washi-bg dark:bg-sumi-bg border-b border-washi-border dark:border-sumi-border flex items-center gap-2 transition-shadow">
           <button onclick="closeDetailModal()" aria-label="閉じる" class="w-11 h-11 shrink-0 flex items-center justify-center text-washi-ink dark:text-sumi-ink active:scale-95 transition">
@@ -937,8 +943,8 @@
     </div>
 
     <!-- モーダル3: AI設定 ＆ 保存フォルダ選択 -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-black/60 dark:bg-black/80 backdrop-blur-xs flex justify-center items-end sm:items-center">
-      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden animate-in shadow-2xl">
+    <div id="settings-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-xs flex justify-center items-end sm:items-center">
+      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
           <h2 class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2">
             <i data-lucide="settings-2" class="w-5 h-5 text-ai dark:text-kin-bright"></i>
@@ -1121,7 +1127,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.8.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.8.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1141,8 +1147,8 @@
     </div>
 
     <!-- 確認シート（誤操作防止） -->
-    <div id="confirm-sheet" class="fixed inset-0 z-[90] hidden bg-black/60 dark:bg-black/80 flex justify-center items-end">
-      <div class="w-full max-w-[430px] bg-washi-bg dark:bg-sumi-bg border-t border-washi-border dark:border-sumi-border rounded-t-3xl p-6 safe-bottom animate-in">
+    <div id="confirm-sheet" class="sheet-wrap fixed inset-0 z-[90] hidden flex justify-center items-end">
+      <div class="w-full max-w-[430px] bg-washi-bg dark:bg-sumi-bg border-t border-washi-border dark:border-sumi-border rounded-t-3xl p-6 safe-bottom sheet-panel">
         <p id="confirm-title" class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink"></p>
         <p id="confirm-message" class="text-sm text-washi-stone dark:text-sumi-stone leading-relaxed mt-2"></p>
         <div class="space-y-2.5 mt-5">
@@ -1415,18 +1421,41 @@
       document.body.style.overflow = anyOpen ? 'hidden' : '';
     }
     let confirmCallback = null;
+    // v1.8.1: シート開閉「障子の引き戸」
+    const sheetCloseTimers = {};
+    function showSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (sheetCloseTimers[id]) { clearTimeout(sheetCloseTimers[id]); sheetCloseTimers[id] = null; }
+      el.classList.remove('hidden');
+      void el.offsetWidth;
+      el.classList.add('sheet-open');
+    }
+    function hideSheet(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('sheet-open');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) { el.classList.add('hidden'); return; }
+      if (sheetCloseTimers[id]) clearTimeout(sheetCloseTimers[id]);
+      sheetCloseTimers[id] = setTimeout(() => {
+        el.classList.add('hidden');
+        sheetCloseTimers[id] = null;
+        updateBodyScrollLock();
+      }, 460);
+    }
     function showConfirmSheet({ title, message, confirmLabel, onConfirm }) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
       const okBtn = document.getElementById('confirm-ok-btn');
       okBtn.textContent = confirmLabel;
       confirmCallback = onConfirm;
-      document.getElementById('confirm-sheet').classList.remove('hidden');
+      showSheet('confirm-sheet');
       updateBodyScrollLock();
       lucide.createIcons();
     }
     function hideConfirmSheet() {
-      document.getElementById('confirm-sheet').classList.add('hidden');
+      hideSheet('confirm-sheet');
       confirmCallback = null;
       updateBodyScrollLock();
     }
@@ -3415,8 +3444,7 @@ ${jsonShape}`;
       });
     }
     function openRecordModal(editItem = null) {
-      const modal = document.getElementById('record-modal');
-      modal.classList.remove('hidden');
+      showSheet('record-modal');
       updateBodyScrollLock();
 
       if (editItem) {
@@ -3473,7 +3501,7 @@ ${jsonShape}`;
     }
 
     function closeRecordModal() {
-      document.getElementById('record-modal').classList.add('hidden');
+      hideSheet('record-modal');
       recordFormSnapshot = '';
       updateBodyScrollLock();
     }
@@ -3741,7 +3769,7 @@ ${jsonShape}`;
       document.getElementById('detail-google-link').href = `https://www.google.com/search?q=${encodeURIComponent(item.brand + ' ' + (item.brewery || '') + ' 日本酒')}`;
       document.getElementById('detail-saketime-link').href = `https://www.google.com/search?q=${encodeURIComponent('site:saketime.jp ' + item.brand)}`;
 
-      document.getElementById('detail-modal').classList.remove('hidden');
+      showSheet('detail-modal');
       const ds = document.getElementById('detail-scroll');
       if (ds) { ds.scrollTop = 0; onDetailScroll(ds); }
       updateBodyScrollLock();
@@ -3763,7 +3791,7 @@ ${jsonShape}`;
       document.getElementById('photo-lightbox').classList.add('hidden');
     }
     function closeDetailModal() {
-      document.getElementById('detail-modal').classList.add('hidden');
+      hideSheet('detail-modal');
       currentDetailId = null;
       updateBodyScrollLock();
     }
@@ -3814,7 +3842,7 @@ ${jsonShape}`;
     // =========================================================================
     function openSettingsModal() {
       updateSettingsUI();
-      document.getElementById('settings-modal').classList.remove('hidden');
+      showSheet('settings-modal');
       const ss = document.getElementById('settings-scroll');
       if (ss) ss.scrollTop = 0;
       updateBodyScrollLock();
@@ -3822,7 +3850,7 @@ ${jsonShape}`;
     }
 
     function closeSettingsModal() {
-      document.getElementById('settings-modal').classList.add('hidden');
+      hideSheet('settings-modal');
       updateBodyScrollLock();
     }
 
