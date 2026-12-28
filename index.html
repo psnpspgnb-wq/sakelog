@@ -96,8 +96,8 @@
       scrollbar-width: none;
     }
     @keyframes fadeSlideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; transform: translateY(16px) scale(0.99); filter: blur(3px); }
+      to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
     }
     .animate-in {
       animation: fadeSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -171,6 +171,57 @@
     .ai-spinner { width: 16px; height: 16px; border-radius: 9999px; border: 2px solid rgba(138,109,52,.25); border-top-color: #8A6D34; animation: ai-spin .8s linear infinite; flex-shrink: 0; }
     .dark .ai-spinner { border-color: rgba(201,164,76,.25); border-top-color: #C9A44C; }
     @keyframes ai-spin { to { transform: rotate(360deg); } }
+    /* v1.8.0: CSSエフェクト（イシュー#6）案A 墨のにじみ＋障子スライド＋追加効果 */
+    button, label, summary { transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+    button:active, label:active, summary:active { transform: scale(0.97); }
+    article[data-ink] { position: relative; overflow: hidden; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease; }
+    article[data-ink]:active { transform: scale(0.99); }
+    .ink-host { position: relative !important; overflow: hidden !important; }
+    .ink-bloom {
+      position: absolute; border-radius: 50%; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle, rgba(28,27,24,0.32) 0%, rgba(28,27,24,0.15) 45%, rgba(28,27,24,0) 70%);
+      transform: translate(-50%, -50%) scale(0);
+      animation: inkBloom 0.55s ease-out forwards;
+    }
+    .dark .ink-bloom {
+      background: radial-gradient(circle, rgba(232,226,212,0.30) 0%, rgba(232,226,212,0.14) 45%, rgba(232,226,212,0) 70%);
+    }
+    @keyframes inkBloom { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+    /* 障子スライド（画面遷移） */
+    .shoji-r { animation: shojiR 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    .shoji-l { animation: shojiL 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes shojiR { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes shojiL { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: translateX(0); } }
+    /* 一覧の段差表示 */
+    .log-row-in { animation: logRowIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes logRowIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    /* 星評価ポップ */
+    .star-pop svg { animation: starPop 0.45s cubic-bezier(0.34, 1.8, 0.64, 1); transform-origin: center; }
+    @keyframes starPop { 0% { transform: scale(1); } 40% { transform: scale(1.45) rotate(-8deg); } 100% { transform: scale(1); } }
+    /* トーストのすべり込み＋筆描きチェック */
+    .toast-in { animation: toastIn 0.55s cubic-bezier(0.34, 1.4, 0.64, 1); }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .toast-check { width: 24px; height: 24px; flex-shrink: 0; }
+    .toast-check circle { fill: none; stroke: #34D399; stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 100; }
+    .toast-check path { fill: none; stroke: #34D399; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 30; stroke-dashoffset: 30; }
+    .toast-check.go circle { animation: toastDraw 0.5s ease forwards; }
+    .toast-check.go path { animation: toastDraw 0.35s 0.38s ease forwards; }
+    @keyframes toastDraw { to { stroke-dashoffset: 0; } }
+    /* 撮ボタンの呼吸 */
+    .toru-breathe { position: relative; }
+    .toru-breathe::after {
+      content: ''; position: absolute; inset: -6px; border-radius: 50%;
+      border: 2px solid rgba(158,123,47,0.55); pointer-events: none;
+      animation: toruBreathe 2.6s ease-in-out infinite;
+    }
+    .dark .toru-breathe::after { border-color: rgba(201,164,76,0.6); }
+    @keyframes toruBreathe { 0%, 100% { transform: scale(0.94); opacity: 0.25; } 50% { transform: scale(1.05); opacity: 0.85; } }
+    /* 下部ナビの選択ドット */
+    .nav-dot-pop { animation: navDotPop 0.4s cubic-bezier(0.34, 1.8, 0.64, 1); }
+    @keyframes navDotPop { 0% { transform: scale(0); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+    /* 地図で選択中のピンの脈動 */
+    .mp-pin-sel circle { animation: pinPulse 1.8s ease-in-out infinite; }
+    @keyframes pinPulse { 0%, 100% { stroke-width: 2.4; } 50% { stroke-width: 4.2; } }
   </style>
 </head>
 <body class="bg-[#EDEAE2] dark:bg-[#0B0A09] text-washi-ink dark:text-sumi-ink min-h-screen flex justify-center">
@@ -217,7 +268,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.7.10
+            SAKElog v1.8.0
           </p>
         </div>
       </div>
@@ -376,7 +427,7 @@
         <button
           type="button"
           onclick="openCameraCaptureFlow(true)"
-          class="w-[68px] h-[68px] -mt-7 rounded-full bg-[#8A6D34] dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
+          class="toru-breathe w-[68px] h-[68px] -mt-7 rounded-full bg-[#8A6D34] dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
           aria-label="カメラで撮影して記録"
         >
           <span class="font-mincho text-[19px] font-bold">撮</span>
@@ -1070,7 +1121,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.7.10｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.8.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1083,8 +1134,8 @@
     </div>
 
     <!-- トースト通知（親指ゾーンの上） -->
-    <div id="toast-box" class="fixed bottom-28 left-0 right-0 mx-auto z-[80] hidden w-[calc(100%-40px)] max-w-[390px] px-5 py-4 rounded-2xl bg-washi-ink dark:bg-sumi-card text-white dark:text-sumi-ink border border-washi-border dark:border-kin-bright/50 shadow-xl text-sm font-bold items-center gap-3 animate-in">
-      <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+    <div id="toast-box" class="fixed bottom-28 left-0 right-0 mx-auto z-[80] hidden w-[calc(100%-40px)] max-w-[390px] px-5 py-4 rounded-2xl bg-washi-ink dark:bg-sumi-card text-white dark:text-sumi-ink border border-washi-border dark:border-kin-bright/50 shadow-xl text-sm font-bold items-center gap-3">
+      <svg id="toast-check" class="toast-check" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15.5"/><path d="M11 18.5 L16 23.5 L25.5 13"/></svg>
       <span id="toast-text" class="flex-1 leading-snug">保存しました</span>
       <button type="button" id="toast-action" class="hidden shrink-0 h-11 px-4 rounded-xl bg-white/15 dark:bg-white/10 text-sm font-bold">元に戻す</button>
     </div>
@@ -3052,28 +3103,44 @@ ${jsonShape}`;
       svg.addEventListener('pointerup', endPointer);
       svg.addEventListener('pointercancel', endPointer);
     }
+    let currentMainView = 'list';
+    function shojiSlide(els, dirClass) {
+      els.forEach(el => {
+        if (!el) return;
+        el.classList.remove('shoji-r', 'shoji-l');
+        void el.offsetWidth;
+        el.classList.add(dirClass);
+        setTimeout(() => el.classList.remove(dirClass), 480);
+      });
+    }
     function showMapView() {
+      const switching = currentMainView !== 'map';
+      currentMainView = 'map';
       document.getElementById('list-controls').classList.add('hidden');
       document.getElementById('list-counts').classList.add('hidden');
       document.getElementById('log-list-container').classList.add('hidden');
       document.getElementById('map-view').classList.remove('hidden');
+      if (switching) shojiSlide([document.getElementById('map-view')], 'shoji-r');
       document.getElementById('nav-list-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
       document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px]';
       document.getElementById('nav-map-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
-      document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16]';
+      document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16] nav-dot-pop';
       window.scrollTo({ top: 0 });
       initMapGestures();
       renderMap();
     }
     function showListView(scrollTop) {
+      const switching = currentMainView !== 'list';
+      currentMainView = 'list';
       document.getElementById('map-view').classList.add('hidden');
       document.getElementById('list-controls').classList.remove('hidden');
       document.getElementById('list-counts').classList.remove('hidden');
       document.getElementById('log-list-container').classList.remove('hidden');
+      if (switching) shojiSlide([document.getElementById('list-controls'), document.getElementById('list-counts'), document.getElementById('log-list-container')], 'shoji-l');
       document.getElementById('nav-map-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
       document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px]';
       document.getElementById('nav-list-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
-      document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16]';
+      document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16] nav-dot-pop';
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -3244,7 +3311,7 @@ ${jsonShape}`;
 
       let lastBrandHeader = '';
       let lastDateHeader = '';
-      container.innerHTML = filtered.map(item => {
+      container.innerHTML = filtered.map((item, rowIdx) => {
         const count = brandCounts[item.brandKey || computeBrandKey(item.brand, item.kana)] || 1;
         const formattedDate = formatJapaneseDate(item.date);
         const starsHtml = Array.from({ length: 5 }, (_, i) =>
@@ -3275,7 +3342,9 @@ ${jsonShape}`;
           ${groupHeaderHtml}
           <article
             onclick="openDetailModal('${item.id}')"
-            class="flex gap-5 py-6 border-b border-washi-border dark:border-sumi-border cursor-pointer active:opacity-70 transition"
+            data-ink
+            class="log-row-in flex gap-5 py-6 border-b border-washi-border dark:border-sumi-border cursor-pointer"
+            style="animation-delay:${Math.min(rowIdx, 6) * 40}ms"
           >
             <div class="relative w-[104px] h-[104px] overflow-hidden bg-washi-subtle dark:bg-sumi-subtle shrink-0 border border-washi-border dark:border-sumi-border">
               <img src="${item.photo}" alt="${escapeHtml(item.brand)}" class="w-full h-full object-cover" />
@@ -3461,6 +3530,12 @@ ${jsonShape}`;
       if (wordEl) wordEl.textContent = RATING_WORDS[val] || '';
       document.querySelectorAll('.star-btn').forEach(btn => {
         const btnVal = parseInt(btn.dataset.val, 10);
+        if (fromUser && btnVal === val) {
+          btn.classList.remove('star-pop');
+          void btn.offsetWidth;
+          btn.classList.add('star-pop');
+          setTimeout(() => btn.classList.remove('star-pop'), 500);
+        }
         const svg = btn.querySelector('svg');
         if (btnVal <= val) {
           btn.classList.add('text-kin', 'dark:text-kin-bright');
@@ -3860,6 +3935,25 @@ ${jsonShape}`;
     }
 
     let toastTimer = null;
+    // v1.8.0: 墨のにじみ（案A）— 触れた点から墨がにじむ押下効果
+    document.addEventListener('pointerdown', e => {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const host = e.target.closest ? e.target.closest('button, label, summary, article[data-ink]') : null;
+      if (!host || host.disabled) return;
+      if (host.querySelector('input[type="file"]') && e.target.tagName === 'INPUT') return;
+      host.classList.add('ink-host');
+      const r = host.getBoundingClientRect();
+      const d = Math.max(r.width, r.height) * 2.2;
+      const s = document.createElement('span');
+      s.className = 'ink-bloom';
+      s.style.left = (e.clientX - r.left) + 'px';
+      s.style.top = (e.clientY - r.top) + 'px';
+      s.style.width = d + 'px';
+      s.style.height = d + 'px';
+      host.appendChild(s);
+      setTimeout(() => s.remove(), 600);
+    }, { passive: true });
+
     function showToast(message, actionLabel = '', actionFn = null) {
       const box = document.getElementById('toast-box');
       document.getElementById('toast-text').textContent = message;
@@ -3878,6 +3972,11 @@ ${jsonShape}`;
       }
       box.classList.remove('hidden');
       box.classList.add('flex');
+      box.classList.remove('toast-in');
+      void box.offsetWidth;
+      box.classList.add('toast-in');
+      const check = document.getElementById('toast-check');
+      if (check) { check.classList.remove('go'); void check.getBoundingClientRect(); check.classList.add('go'); }
       lucide.createIcons();
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { box.classList.add('hidden'); box.classList.remove('flex'); }, actionFn ? 6000 : 2800);
