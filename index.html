@@ -117,7 +117,24 @@
       outline: 2px solid #9E7B2F; outline-offset: 2px;
     }
     .safe-bottom { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
-    .nav-safe-bottom { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)); }
+    .nav-safe-bottom { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+    /* v1.13.0 Android最適化: 文字自動拡大を止め、設計したタイプスケールで表示する */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    input, textarea, select { font-size: 16px; }
+    .grid > * { min-width: 0; }
+    /* 本体の左右枠と影は、本体より画面が広いときだけ */
+    @media (max-width: 430px) {
+      .app-frame { border-left: 0 !important; border-right: 0 !important; box-shadow: none !important; }
+    }
+    /* 狭幅Android（〜380px）: 余白と部品を少し詰めて窮屈さを解消 */
+    @media (max-width: 380px) {
+      .app-pad { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
+      .log-photo { width: 88px !important; height: 88px !important; }
+      .log-brand { font-size: 20px !important; }
+      .nav-btn { width: 48px !important; }
+      .toru-btn { width: 62px !important; height: 62px !important; }
+      .sheet-panel { border-radius: 1.25rem 1.25rem 0 0; }
+    }
     .nav-icon-wrap { display:flex; align-items:center; justify-content:center; width:52px; height:34px; border-radius:9999px; transition:background .25s ease; }
     .nav-pill-on { background:#F4F1EA; }
     .dark .nav-pill-on { background:#26231F; }
@@ -234,10 +251,10 @@
     .sheet-wrap.sheet-open .sheet-panel { transform: translateX(0); }
   </style>
 </head>
-<body class="bg-[#EDEAE2] dark:bg-[#0B0A09] text-washi-ink dark:text-sumi-ink min-h-screen flex justify-center">
+<body class="bg-[#EDEAE2] dark:bg-[#0B0A09] text-washi-ink dark:text-sumi-ink min-h-[100dvh] flex justify-center">
 
   <!-- スマホ専用アプリシェル -->
-  <div class="w-full max-w-[430px] min-h-screen washi-surface relative flex flex-col border-x border-washi-border dark:border-sumi-border shadow-xl overflow-x-hidden">
+  <div class="app-frame w-full max-w-[430px] min-h-[100dvh] washi-surface relative flex flex-col border-x border-washi-border dark:border-sumi-border shadow-xl overflow-x-hidden">
 
     <!-- 起動画面（スプラッシュスクリーン：オフホワイト×白×黒の日本酒ボトル＆杉玉） -->
     <div
@@ -278,14 +295,14 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.12.0
+            SAKElog v1.13.0
           </p>
         </div>
       </div>
     </div>
 
     <!-- ヘッダー（案B「蔵の白」：白地・大きな明朝・墨の罫） -->
-    <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md px-6 pt-6 pb-3 transition-colors">
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md app-pad px-6 pt-6 pb-3 transition-colors">
       <div class="flex items-start justify-between">
         <button onclick="showSplashScreen()" class="text-left group flex items-start gap-1.5" title="起動画面を表示">
           <!-- 案L1: エンブレムを左に置き、間隔6px・高さ40pxで文字ブロックの中央に合わせる（viewBoxを実描画範囲に切り抜き） -->
@@ -369,7 +386,7 @@
     </header>
 
     <!-- 件数サマリー -->
-    <div id="list-counts" class="px-6 pt-3 pb-1 flex items-center text-xs text-washi-stone dark:text-sumi-stone">
+    <div id="list-counts" class="app-pad px-6 pt-3 pb-1 flex items-center text-xs text-washi-stone dark:text-sumi-stone">
       <div class="flex items-center gap-4 font-mincho">
         <span>記録 <strong id="total-count" class="text-base text-washi-ink dark:text-sumi-ink font-bold">0</strong> 献</span>
         <span class="text-washi-border dark:text-sumi-border">|</span>
@@ -378,10 +395,10 @@
     </div>
 
     <!-- メイン酒ログ一覧 -->
-    <main id="log-list-container" class="flex-1 px-6 pt-1 pb-36"></main>
+    <main id="log-list-container" class="flex-1 app-pad px-6 pt-1 pb-36"></main>
 
     <!-- 酒の地図（v1.7.0） -->
-    <section id="map-view" class="hidden flex-1 px-6 pt-1 pb-36">
+    <section id="map-view" class="hidden flex-1 app-pad px-6 pt-1 pb-36">
       <div class="flex items-end justify-between">
         <span class="font-mincho text-[13px] tracking-[0.32em] text-washi-stone dark:text-sumi-stone">酒の地図</span>
         <span id="map-total" class="text-[11px] tracking-wide text-washi-stone dark:text-sumi-stone"></span>
@@ -412,7 +429,7 @@
     </section>
 
     <!-- 好みの蔵（v1.10.0: 傾向分析ダッシュボード） -->
-    <section id="taste-view" class="hidden flex-1 px-6 pt-1 pb-36">
+    <section id="taste-view" class="hidden flex-1 app-pad px-6 pt-1 pb-36">
       <div class="flex items-end justify-between">
         <span class="font-mincho text-[13px] tracking-[0.32em] text-washi-stone dark:text-sumi-stone">好みの蔵</span>
         <span id="taste-total" class="text-[11px] tracking-wide text-washi-stone dark:text-sumi-stone"></span>
@@ -423,11 +440,11 @@
 
     <!-- 下部バー（案B「蔵の白」：一覧／撮／記録） -->
     <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md border-t border-washi-border dark:border-sumi-border">
-      <div class="flex items-end justify-between px-6 pt-2 nav-safe-bottom">
+      <div class="flex items-end justify-between app-pad px-6 pt-2 nav-safe-bottom">
         <button
           type="button"
           onclick="showListView(true)"
-          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
+          class="nav-btn flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="一覧を表示"
         >
           <span id="nav-list-icon" class="nav-icon-wrap nav-pill-on text-washi-ink dark:text-sumi-ink leading-none"><i data-lucide="list" class="w-[26px] h-[26px]"></i></span>
@@ -437,7 +454,7 @@
         <button
           type="button"
           onclick="showMapView()"
-          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
+          class="nav-btn flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="酒の地図を表示"
         >
           <span id="nav-map-icon" class="nav-icon-wrap text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="map" class="w-[26px] h-[26px]"></i></span>
@@ -447,7 +464,7 @@
         <button
           type="button"
           onclick="openCameraCaptureFlow(true)"
-          class="toru-breathe w-[68px] h-[68px] -mt-7 rounded-full bg-kin-deep dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
+          class="toru-btn toru-breathe w-[68px] h-[68px] -mt-7 rounded-full bg-kin-deep dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
           aria-label="カメラで撮影して記録"
         >
           <span class="font-mincho text-[17px] font-bold">撮</span>
@@ -456,7 +473,7 @@
         <button
           type="button"
           onclick="showTasteView()"
-          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
+          class="nav-btn flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="好みの蔵（傾向分析）を表示"
         >
           <span id="nav-taste-icon" class="nav-icon-wrap text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="compass" class="w-[26px] h-[26px]"></i></span>
@@ -466,7 +483,7 @@
         <button
           type="button"
           onclick="openRecordModal()"
-          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
+          class="nav-btn flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="写真なしで手入力で記録"
         >
           <span class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="notebook-pen" class="w-[26px] h-[26px]"></i></span>
@@ -547,7 +564,7 @@
 
     <!-- モーダル1: 新規記録 / 編集 -->
     <div id="record-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-xs flex justify-center items-end sm:items-center">
-      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
+      <div class="w-full max-w-[430px] max-h-[93dvh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
           <h2 id="record-modal-title" class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2.5">
             <span class="w-1 h-5 bg-shu rounded-full"></span>
@@ -685,7 +702,7 @@
             <div class="bg-washi-card dark:bg-sumi-card p-5 rounded-2xl border border-washi-border dark:border-sumi-border">
               <div class="flex items-center justify-between mb-3">
                 <label class="block text-[13px] font-mincho font-bold text-washi-stone dark:text-sumi-stone">飲んだ場所</label>
-                <button type="button" id="place-detect-btn" onclick="detectCurrentPlace()" class="h-10 px-3.5 rounded-full bg-ai-light dark:bg-kin-bright/15 text-ai dark:text-kin-bright text-[13px] font-bold flex items-center gap-1.5 active:scale-95 transition disabled:opacity-60">
+                <button type="button" id="place-detect-btn" onclick="detectCurrentPlace()" class="h-11 px-4 rounded-full bg-ai-light dark:bg-kin-bright/15 text-ai dark:text-kin-bright text-[13px] font-bold flex items-center gap-1.5 active:scale-95 transition disabled:opacity-60">
                   <i data-lucide="map-pin" class="w-4 h-4"></i>
                   <span id="place-detect-btn-text">現在地を検知</span>
                 </button>
@@ -706,7 +723,7 @@
             <div class="bg-washi-card dark:bg-sumi-card p-5 rounded-2xl border border-washi-border dark:border-sumi-border">
               <div class="flex items-center justify-between mb-3">
                 <label class="block text-[13px] font-mincho font-bold text-washi-stone dark:text-sumi-stone">買った店（任意）</label>
-                <button type="button" id="shop-detect-btn" onclick="detectCurrentShop()" class="h-10 px-3.5 rounded-full bg-ai-light dark:bg-kin-bright/15 text-ai dark:text-kin-bright text-[13px] font-bold flex items-center gap-1.5 active:scale-95 transition disabled:opacity-60">
+                <button type="button" id="shop-detect-btn" onclick="detectCurrentShop()" class="h-11 px-4 rounded-full bg-ai-light dark:bg-kin-bright/15 text-ai dark:text-kin-bright text-[13px] font-bold flex items-center gap-1.5 active:scale-95 transition disabled:opacity-60">
                   <i data-lucide="store" class="w-4 h-4"></i>
                   <span id="shop-detect-btn-text">現在地を検知</span>
                 </button>
@@ -755,7 +772,7 @@
                 </div>
                 <div>
                   <label class="block text-[13px] font-mincho text-washi-stone dark:text-sumi-stone mb-1.5">飲んだ日</label>
-                  <input type="date" id="input-date" class="w-full h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none" />
+                  <input type="date" id="input-date" class="w-full min-w-0 h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none" />
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-3">
@@ -970,7 +987,7 @@
 
     <!-- モーダル3: AI設定 ＆ 保存フォルダ選択 -->
     <div id="settings-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-xs flex justify-center items-end sm:items-center">
-      <div class="w-full max-w-[430px] max-h-[93vh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
+      <div class="w-full max-w-[430px] max-h-[93dvh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
           <h2 class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2">
             <i data-lucide="settings-2" class="w-5 h-5 text-ai dark:text-kin-bright"></i>
@@ -1025,7 +1042,7 @@
             <div id="bulk-import-progress" class="hidden">
               <div class="h-[6px] bg-washi-subtle dark:bg-sumi-subtle rounded-full overflow-hidden"><div id="bulk-import-bar" class="h-full rounded-full bg-kin transition-all" style="width:0%"></div></div>
               <p id="bulk-import-status" class="mt-2 text-xs text-washi-stone dark:text-sumi-stone leading-relaxed"></p>
-              <button type="button" id="bulk-import-cancel" onclick="cancelBulkImport()" class="mt-2 h-10 px-4 rounded-full border border-washi-border dark:border-sumi-border text-[13px] font-bold text-washi-ink dark:text-sumi-ink active:scale-95 transition">中止する</button>
+              <button type="button" id="bulk-import-cancel" onclick="cancelBulkImport()" class="mt-2 h-11 px-4 rounded-full border border-washi-border dark:border-sumi-border text-[13px] font-bold text-washi-ink dark:text-sumi-ink active:scale-95 transition">中止する</button>
             </div>
           </div>
 
@@ -1169,7 +1186,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.12.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.13.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -3682,7 +3699,7 @@ ${jsonShape}`;
       shops.forEach(shop => {
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'h-9 px-3 rounded-full border border-washi-border dark:border-sumi-border text-[13px] text-washi-ink dark:text-sumi-ink active:scale-95 transition';
+        b.className = 'h-10 px-3.5 rounded-full border border-washi-border dark:border-sumi-border text-[13px] text-washi-ink dark:text-sumi-ink active:scale-95 transition';
         b.textContent = shop;
         b.onclick = () => {
           document.getElementById('input-shop').value = shop;
@@ -3885,13 +3902,13 @@ ${jsonShape}`;
             class="log-row-in flex gap-5 py-6 border-b border-washi-border dark:border-sumi-border cursor-pointer"
             style="animation-delay:${Math.min(rowIdx, 6) * 40}ms"
           >
-            <div class="relative w-[104px] h-[104px] overflow-hidden bg-washi-subtle dark:bg-sumi-subtle shrink-0 border border-washi-border dark:border-sumi-border">
+            <div class="log-photo relative w-[104px] h-[104px] overflow-hidden bg-washi-subtle dark:bg-sumi-subtle shrink-0 border border-washi-border dark:border-sumi-border">
               <img src="${item.photo}" alt="${escapeHtml(item.brand)}" class="w-full h-full object-cover" />
             </div>
 
             <div class="flex-1 min-w-0">
               <div class="flex items-start justify-between gap-2">
-                <h3 class="font-mincho text-[22px] font-bold text-washi-ink dark:text-sumi-ink leading-snug line-clamp-2">
+                <h3 class="log-brand font-mincho text-[22px] font-bold text-washi-ink dark:text-sumi-ink leading-snug line-clamp-2">
                   ${escapeHtml(item.brand)}
                 </h3>
                 ${count > 1 ? `<span class="shrink-0 text-[13px] font-bold text-ai dark:text-kin-bright mt-1.5">${count}回目</span>` : ''}
