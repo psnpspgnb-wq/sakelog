@@ -297,7 +297,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.13.1
+            SAKElog v1.14.0
           </p>
         </div>
       </div>
@@ -589,7 +589,7 @@
                   <i data-lucide="camera" class="w-6 h-6 text-ai dark:text-kin-bright"></i>
                 </div>
                 <p class="font-mincho text-sm font-bold text-washi-ink dark:text-sumi-ink">ラベルや酒器を撮影</p>
-                <p class="text-xs text-washi-stone dark:text-sumi-stone mt-1">撮影後、AIとネット検索で銘柄や特徴を読み取ります</p>
+                <p class="text-xs text-washi-stone dark:text-sumi-stone mt-1">撮影後、AIが銘柄や特徴を読み取ります</p>
               </div>
             </div>
 
@@ -1048,12 +1048,12 @@
             </div>
           </div>
 
-          <!-- 1. AI解析・インターネット検索設定（最重要） -->
+          <!-- 1. AI解析設定（最重要） -->
           <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-kin/50 dark:border-kin-bright/50 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-mincho font-bold text-kin dark:text-kin-bright flex items-center gap-1.5">
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
-                AIラベル解析・ネット検索設定
+                AIラベル解析設定
               </h3>
               <span id="settings-ai-badge" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
                 未設定
@@ -1061,7 +1061,7 @@
             </div>
 
             <p class="text-xs text-washi-stone dark:text-sumi-stone leading-relaxed">
-              Google AI Studio（無料枠あり）のAPIキーを設定すると、撮影したラベルから<strong>AIが銘柄・蔵元を読み取り、Google検索で最新のお酒の特徴を調べて自動入力</strong>します。
+              Google AI Studio（無料枠あり）のAPIキーを設定すると、撮影したラベルから<strong>AIが銘柄・蔵元・特徴を読み取って自動入力</strong>します。請求先を登録していない無料枠のキーでは料金は発生せず、上限に達するとエラーで止まります（課金を有効にしたキーは使わないでください）。
             </p>
 
             <div>
@@ -1188,7 +1188,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.13.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.14.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2039,7 +2039,7 @@
     }
 
     // =========================================================================
-    // 6. 本物のAIラベル解析 ＋ インターネット検索（Google Search Grounding）
+    // 6. 本物のAIラベル解析（無料枠で完結。検索グラウンディングは有料枠のため使わない v1.14.0）
     // =========================================================================
     let aiBusy = false;
     async function runAiLabelAnalysis() {
@@ -2072,7 +2072,7 @@
       aiBusy = true;
       btn.disabled = true;
       btnText.textContent = 'AIとネット情報で解析中...';
-      statusMsg.textContent = 'ラベル文字の読み取りとインターネット上の酒蔵・銘柄情報を検索しています...';
+      statusMsg.textContent = 'ラベル文字を読み取り、銘柄情報を調べています...';
       // v1.7.4: 処理中であることと待ち時間の目安が分かる表示（スピナー＋経過時間＋段階）
       const progressEl = document.getElementById('ai-progress');
       const progressText = document.getElementById('ai-progress-text');
@@ -2090,7 +2090,7 @@
 
       try {
         // 2026-12時点で旧モデル（2.5 Flash）は新規のAPIキーでは利用不可（404）のため現行モデルへ移行。
-        // 検索連携（Grounding）が無料枠で使えない場合やモデルが使えない場合は自動で切り替える
+        // 無料枠で完結させるため検索グラウンディングは使わない（有料枠の機能のため v1.14.0）
         const AI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 
         const buildPrompt = (useGrounding) => {
@@ -2101,20 +2101,16 @@
   "breweryPref": "蔵元の都道府県名（例：福島県）",
   "spec": "特定名称や製法スペック（例：純米吟醸 無濾過生原酒）",
   "isLimited": trueまたはfalse（季節限定・特約店限定・限定出荷・生原酒など限定ボトルならtrue）,
-  "aiNotes": "${useGrounding ? 'インターネット情報も踏まえた' : ''}このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
+  "aiNotes": "このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
   "taste": {"sweet": 甘みの強さ1〜5の整数, "acidity": 酸味1〜5, "umami": 旨み1〜5, "aroma": 香りの華やかさ1〜5, "finish": キレ1〜5}
 }`;
           if (hasRealPhoto) {
-            const how = useGrounding
-              ? 'さらにGoogle検索ツールを使ってインターネット上の正確な酒蔵・銘柄情報も確認したうえで、'
-              : 'あなたの知識をもとに、';
+            const how = 'あなたの知識をもとに、';
             return `あなたは日本酒の専門家（唎酒師）です。添付された日本酒ラベルの画像を読み取り、${how}以下のJSON形式のみ（マークダウン記号なし）で回答してください。
 ${typedBrand ? `参考入力銘柄名: ${typedBrand}` : ''}
 ${jsonShape}`;
           }
-          const how = useGrounding
-            ? 'Google検索ツールを使ってインターネット上の正確な情報を調べ、'
-            : 'あなたの知識をもとに、';
+          const how = 'あなたの知識をもとに、';
           return `あなたは日本酒の専門家（唎酒師）です。日本酒「${typedBrand}」について${how}以下のJSON形式のみ（マークダウン記号なし）で回答してください。
 ${jsonShape}`;
         };
@@ -2135,7 +2131,6 @@ ${jsonShape}`;
             contents: [{ role: 'user', parts: buildParts(useGrounding) }],
             generationConfig: { temperature: 0.2 }
           };
-          if (useGrounding) body.tools = [{ google_search: {} }];
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), useGrounding ? 35000 : 25000);
           let response;
@@ -2182,7 +2177,7 @@ ${jsonShape}`;
           return { ok: true, text };
         };
 
-        // 検索連携つき → 連携なし → 予備モデルの順に試す（無料枠では検索連携が使えない場合があるため）
+        // 主モデル → 予備モデルの順に試す（どちらも無料枠対象）
         let lastFriendly = 'AI解析に失敗しました';
         const runAttempts = async (attemptList) => {
           let lastKind = '';
@@ -2213,7 +2208,6 @@ ${jsonShape}`;
         };
 
         let outcome = await runAttempts([
-          { model: AI_MODELS[0], grounding: true },
           { model: AI_MODELS[0], grounding: false },
           { model: AI_MODELS[1], grounding: false }
         ]);
@@ -2239,10 +2233,8 @@ ${jsonShape}`;
         const detailsEl = document.getElementById('record-details');
         if (detailsEl) detailsEl.open = true;
         buzz(12);
-        statusMsg.textContent = usedGrounding
-          ? `解析完了：「${parsed.brand || '銘柄'}」の情報をネット検索結果とあわせて入力しました`
-          : `解析完了：「${parsed.brand || '銘柄'}」の情報を入力しました（ネット検索なし。蔵元・特徴は必要に応じて確認してください）`;
-        showToast(usedGrounding ? 'AIとネット情報から自動入力しました' : 'AIから自動入力しました');
+        statusMsg.textContent = `解析完了：「${parsed.brand || '銘柄'}」の情報を入力しました（蔵元・特徴は必要に応じて確認してください）`;
+        showToast('AIから自動入力しました');
       } catch (err) {
         console.error('AI Analysis Error:', err);
         const msg = err && err.name === 'AbortError' ? '通信がタイムアウトしました。電波の良い場所で再試行してください' : err.message;
@@ -2504,7 +2496,7 @@ ${jsonShape}`;
     async function analyzePhotoWithAi(dataUrl) {
       const apiKey = (appSettings.customApiKey || '').trim();
       if (!apiKey) return null;
-      const prompt = `あなたは日本酒の専門家（唎酒師）です。添付された日本酒ラベルの画像を読み取り、Google検索ツールを使ってインターネット上の正確な酒蔵・銘柄情報も確認したうえで、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
+      const prompt = `あなたは日本酒の専門家（唎酒師）です。添付された日本酒ラベルの画像を読み取り、あなたの知識をもとに、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
 {
   "brand": "正確な銘柄名（特定名称も含む）",
   "kana": "銘柄のひらがな読み（ソート用）",
@@ -2512,12 +2504,11 @@ ${jsonShape}`;
   "breweryPref": "蔵元の都道府県名（例：福島県）",
   "spec": "特定名称や製法スペック（例：純米吟醸 無濾過生原酒）",
   "isLimited": trueまたはfalse（季節限定・特約店限定・限定出荷・生原酒など限定ボトルならtrue）,
-  "aiNotes": "インターネット情報も踏まえたこのお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
+  "aiNotes": "このお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
   "taste": {"sweet": 甘みの強さ1〜5の整数, "acidity": 酸味1〜5, "umami": 旨み1〜5, "aroma": 香りの華やかさ1〜5, "finish": キレ1〜5}
 }`;
       const attempts = [
-        { model: 'gemini-3.8-flash', grounding: true, timeout: 35000 },
-        { model: 'gemini-3.8-flash', grounding: false, timeout: 25000 },
+        { model: 'gemini-3.8-flash', grounding: false, timeout: 30000 },
         { model: 'gemini-3.5-flash-lite', grounding: false, timeout: 25000 }
       ];
       for (const attempt of attempts) {
@@ -2529,7 +2520,6 @@ ${jsonShape}`;
             ] }],
             generationConfig: { temperature: 0.2 }
           };
-          if (attempt.grounding) body.tools = [{ google_search: {} }];
           const controller = new AbortController();
           const timer = setTimeout(() => controller.abort(), attempt.timeout);
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${attempt.model}:generateContent`, {
@@ -4414,7 +4404,7 @@ ${jsonShape}`;
       if (hasKey) {
         // 設定済みのときは点を表示しない（常時表示は注意喚起にならないため）
         aiDot.className = 'hidden';
-        settingsAiBadge.textContent = 'AI＋ネット検索 有効';
+        settingsAiBadge.textContent = 'AI解析 有効';
         settingsAiBadge.className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold';
       } else {
         aiDot.className = 'absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-[#141311]';
