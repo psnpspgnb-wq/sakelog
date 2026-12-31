@@ -122,6 +122,8 @@
     html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     input, textarea, select { font-size: 16px; }
     .grid > * { min-width: 0; }
+    .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
     /* 本体の左右枠と影は、本体より画面が広いときだけ */
     @media (max-width: 430px) {
       .app-frame { border-left: 0 !important; border-right: 0 !important; box-shadow: none !important; }
@@ -295,7 +297,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.13.0
+            SAKElog v1.13.1
           </p>
         </div>
       </div>
@@ -1186,7 +1188,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.13.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.13.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
