@@ -59,7 +59,8 @@
             },
             kin: {
               DEFAULT: '#9E7B2F',
-              bright: '#D4AF37',
+              bright: '#C9A44C',
+              deep: '#8A6D34',
             }
           },
           fontFamily: {
@@ -117,6 +118,9 @@
     }
     .safe-bottom { padding-bottom: calc(1.25rem + env(safe-area-inset-bottom)); }
     .nav-safe-bottom { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom)); }
+    .nav-icon-wrap { display:flex; align-items:center; justify-content:center; width:52px; height:34px; border-radius:9999px; transition:background .25s ease; }
+    .nav-pill-on { background:#F4F1EA; }
+    .dark .nav-pill-on { background:#26231F; }
     .mp-pref { stroke: #FFFFFF; stroke-width: 1.6; cursor: pointer; }
     .mp0 { fill: #F1EEE6; } .mp1 { fill: #E3D5B8; } .mp2 { fill: #C8A96A; } .mp3 { fill: #A8873F; } .mp4 { fill: #7E6224; }
     .mp-lg0 { background: #F1EEE6; } .mp-lg1 { background: #E3D5B8; } .mp-lg2 { background: #C8A96A; } .mp-lg3 { background: #A8873F; } .mp-lg4 { background: #7E6224; }
@@ -148,13 +152,13 @@
     .taste-axis { stroke: #B9B2A4; stroke-opacity: 0.55; stroke-width: 1; }
     .dark .taste-axis { stroke: #55524B; }
     .taste-poly { fill: #263B5E; fill-opacity: 0.22; stroke: #263B5E; stroke-width: 2; stroke-linejoin: round; }
-    .dark .taste-poly { fill: #D4AF37; fill-opacity: 0.22; stroke: #D4AF37; }
+    .dark .taste-poly { fill: #C9A44C; fill-opacity: 0.22; stroke: #C9A44C; }
     .taste-dot { fill: #263B5E; }
-    .dark .taste-dot { fill: #D4AF37; }
+    .dark .taste-dot { fill: #C9A44C; }
     .taste-label { fill: #1C1B18; font-size: 13px; font-weight: 700; font-family: 'Shippori Mincho', serif; }
     .dark .taste-label { fill: #F4F1EA; }
     input[type="range"].taste-range { accent-color: #263B5E; }
-    .dark input[type="range"].taste-range { accent-color: #D4AF37; }
+    .dark input[type="range"].taste-range { accent-color: #C9A44C; }
     ::placeholder { color: #8A857B; opacity: 1; }
     .dark ::placeholder { color: #A39C90; opacity: 1; }
     details > summary::-webkit-details-marker { display: none; }
@@ -260,7 +264,7 @@
             </svg>
           </div>
 
-          <h1 class="font-oldmincho text-[34px] font-bold tracking-[0.22em] text-[#1C1B18] mt-9 pl-[0.22em]">
+          <h1 class="font-oldmincho text-[33px] font-bold tracking-[0.22em] text-[#1C1B18] mt-9 pl-[0.22em]">
             SAKElog
           </h1>
           <p class="font-mincho text-xs tracking-[0.32em] text-[#1C1B18]/75 pl-[0.32em] mt-4">
@@ -274,7 +278,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.9.0
+            SAKElog v1.10.0
           </p>
         </div>
       </div>
@@ -407,6 +411,16 @@
       <div id="map-sheet" class="mt-3"></div>
     </section>
 
+    <!-- 好みの蔵（v1.10.0: 傾向分析ダッシュボード） -->
+    <section id="taste-view" class="hidden flex-1 px-6 pt-1 pb-36">
+      <div class="flex items-end justify-between">
+        <span class="font-mincho text-[13px] tracking-[0.32em] text-washi-stone dark:text-sumi-stone">好みの蔵</span>
+        <span id="taste-total" class="text-[11px] tracking-wide text-washi-stone dark:text-sumi-stone"></span>
+      </div>
+      <div class="h-[2px] bg-[#1C1B18] dark:bg-[#E8E2D4] mt-2"></div>
+      <div id="taste-body"></div>
+    </section>
+
     <!-- 下部バー（案B「蔵の白」：一覧／撮／記録） -->
     <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md border-t border-washi-border dark:border-sumi-border">
       <div class="flex items-end justify-between px-6 pt-2 nav-safe-bottom">
@@ -416,7 +430,7 @@
           class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="一覧を表示"
         >
-          <span id="nav-list-icon" class="text-washi-ink dark:text-sumi-ink leading-none"><i data-lucide="list" class="w-[26px] h-[26px]"></i></span>
+          <span id="nav-list-icon" class="nav-icon-wrap nav-pill-on text-washi-ink dark:text-sumi-ink leading-none"><i data-lucide="list" class="w-[26px] h-[26px]"></i></span>
           <span id="nav-list-dot" class="w-[7px] h-[7px] rounded-full bg-[#84CC16]"></span>
         </button>
 
@@ -426,17 +440,27 @@
           class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
           aria-label="酒の地図を表示"
         >
-          <span id="nav-map-icon" class="text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="map" class="w-[26px] h-[26px]"></i></span>
+          <span id="nav-map-icon" class="nav-icon-wrap text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="map" class="w-[26px] h-[26px]"></i></span>
           <span id="nav-map-dot" class="w-[7px] h-[7px]"></span>
         </button>
 
         <button
           type="button"
           onclick="openCameraCaptureFlow(true)"
-          class="toru-breathe w-[68px] h-[68px] -mt-7 rounded-full bg-[#8A6D34] dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
+          class="toru-breathe w-[68px] h-[68px] -mt-7 rounded-full bg-kin-deep dark:bg-[#E8E2D4] text-white dark:text-[#141311] flex items-center justify-center shadow-lg active:scale-95 transition shrink-0"
           aria-label="カメラで撮影して記録"
         >
-          <span class="font-mincho text-[19px] font-bold">撮</span>
+          <span class="font-mincho text-[17px] font-bold">撮</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="showTasteView()"
+          class="flex flex-col items-center justify-center gap-0.5 w-14 h-14"
+          aria-label="好みの蔵（傾向分析）を表示"
+        >
+          <span id="nav-taste-icon" class="nav-icon-wrap text-washi-stone dark:text-sumi-stone leading-none"><i data-lucide="compass" class="w-[26px] h-[26px]"></i></span>
+          <span id="nav-taste-dot" class="w-[7px] h-[7px]"></span>
         </button>
 
         <button
@@ -554,7 +578,7 @@
               <button
                 type="button"
                 onclick="openCameraCaptureFlow(false)"
-                class="h-14 bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold active:scale-98 transition shadow-xs"
+                class="h-14 bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg rounded-xl flex items-center justify-center gap-2 text-[15px] font-bold active:scale-98 transition shadow-xs"
               >
                 <i data-lucide="camera" class="w-4 h-4"></i>
                 <span>カメラで撮影</span>
@@ -647,7 +671,7 @@
               class="w-full h-16 px-4 rounded-2xl border border-washi-border dark:border-sumi-border bg-washi-card dark:bg-sumi-card flex items-center justify-between transition"
             >
               <div class="flex items-center gap-3">
-                <span id="limited-badge-preview" class="px-2 py-0.5 rounded-xs text-xs font-mincho font-bold bg-washi-subtle dark:bg-sumi-subtle text-washi-stone">限定</span>
+                <span id="limited-badge-preview" class="px-2 py-0.5 rounded-sm text-xs font-mincho font-bold bg-washi-subtle dark:bg-sumi-subtle text-washi-stone">限定</span>
                 <div class="text-left">
                   <p class="text-[15px] font-bold text-washi-ink dark:text-sumi-ink">限定ボトル・季節限定酒</p>
                   <p class="text-xs text-washi-stone dark:text-sumi-stone">特約店限定・生原酒・ひやおろし等</p>
@@ -801,7 +825,7 @@
           <button
             type="button"
             onclick="saveRecord()"
-            class="w-full h-16 rounded-2xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg font-mincho font-bold text-[17px] flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
+            class="w-full h-16 rounded-2xl bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg font-mincho font-bold text-[17px] flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition"
           >
             <i data-lucide="check" class="w-5 h-5 stroke-[2.5]"></i>
             <span>酒録に保存する</span>
@@ -820,7 +844,7 @@
           </button>
           <div class="flex-1 min-w-0 flex items-center gap-2">
             <span id="detail-header-brand" class="font-mincho text-[17px] font-bold text-washi-ink dark:text-sumi-ink truncate"></span>
-            <span id="detail-header-limited" class="hidden shrink-0 font-mincho text-[12px] font-bold tracking-widest text-shu">限定</span>
+            <span id="detail-header-limited" class="hidden shrink-0 font-mincho text-[13px] font-bold tracking-widest text-shu">限定</span>
           </div>
           <div id="detail-header-stars" class="shrink-0 flex items-center gap-0.5 text-kin dark:text-kin-bright"></div>
         </div>
@@ -837,7 +861,7 @@
 
           <div class="px-6 pt-6">
             <h2 id="detail-brand" class="font-mincho text-[33px] font-bold leading-snug tracking-wide text-washi-ink dark:text-sumi-ink [text-wrap:balance]"></h2>
-            <p class="mt-2 text-[14px] text-washi-stone dark:text-sumi-stone">
+            <p class="mt-2 text-[15px] text-washi-stone dark:text-sumi-stone">
               <span id="detail-spec"></span>
               <span class="mx-1">・</span>
               <span id="detail-brewery"></span>
@@ -878,7 +902,7 @@
             <button
               type="button"
               onclick="shareRecordToLine(currentDetailId)"
-              class="w-full h-14 rounded-full bg-[#8A6D34] dark:bg-[#E8E2D4] text-white dark:text-[#141311] font-bold text-[15px] flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] transition"
+              class="w-full h-14 rounded-full bg-kin-deep dark:bg-[#E8E2D4] text-white dark:text-[#141311] font-bold text-[15px] flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.99] transition"
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2C6.48 2 2 5.58 2 10c0 3.95 3.55 7.26 8.35 7.89.33.07.77.22.88.5.1.25.07.65.03.9l-.14.85c-.04.26-.2 1.02.89.56 1.09-.46 5.88-3.46 8.02-5.93C21.37 13.3 22 11.73 22 10c0-4.42-4.48-8-10-8zm-3.85 10.6H6.1c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v3.7h1.55c.28 0 .5.22.5.5s-.22.5-.5.5zm1.73-.5c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm4.32 0c0 .22-.14.41-.35.48-.05.01-.1.02-.15.02-.16 0-.31-.08-.4-.21l-2.16-2.94v2.65c0 .28-.22.5-.5.5s-.5-.22-.5-.5V7.9c0-.22.14-.41.35-.48.21-.07.44.01.56.19l2.15 2.93V7.9c0-.28.22-.5.5-.5s.5.22.5.5v4.2zm3.45-2.6c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55c.28 0 .5.22.5.5s-.22.5-.5.5H15.6c-.28 0-.5-.22-.5-.5V7.9c0-.28.22-.5.5-.5h2.05c.28 0 .5.22.5.5s-.22.5-.5.5H16.1v1.1h1.55z"/>
@@ -925,7 +949,7 @@
             <i data-lucide="trash-2" class="w-4 h-4"></i>
             <span>削除</span>
           </button>
-          <button onclick="editCurrentDetailRecord()" class="flex-1 h-14 rounded-full bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-[15px] font-bold flex items-center justify-center gap-2">
+          <button onclick="editCurrentDetailRecord()" class="flex-1 h-14 rounded-full bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg text-[15px] font-bold flex items-center justify-center gap-2">
             <i data-lucide="edit-3" class="w-4 h-4"></i>
             <span>この記録を編集</span>
           </button>
@@ -994,7 +1018,7 @@
                 <i data-lucide="sparkles" class="w-4 h-4"></i>
                 AIラベル解析・ネット検索設定
               </h3>
-              <span id="settings-ai-badge" class="text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
+              <span id="settings-ai-badge" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">
                 未設定
               </span>
             </div>
@@ -1017,7 +1041,7 @@
                 <button
                   type="button"
                   onclick="saveApiKeyFromInput()"
-                  class="h-12 px-4 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold shrink-0"
+                  class="h-12 px-4 rounded-xl bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold shrink-0"
                 >
                   保存
                 </button>
@@ -1065,7 +1089,7 @@
                         未選択
                       </span>
                     </div>
-                    <span id="folder-sync-badge" class="text-[10px] px-2 py-0.5 rounded bg-washi-subtle dark:bg-sumi-subtle text-washi-stone shrink-0">
+                    <span id="folder-sync-badge" class="text-[11px] px-2 py-0.5 rounded bg-washi-subtle dark:bg-sumi-subtle text-washi-stone shrink-0">
                       待機中
                     </span>
                   </div>
@@ -1073,7 +1097,7 @@
                   <button
                     type="button"
                     onclick="pickCustomSaveFolder()"
-                    class="w-full h-12 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold flex items-center justify-center gap-2 active:scale-98 transition"
+                    class="w-full h-12 rounded-xl bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold flex items-center justify-center gap-2 active:scale-98 transition"
                   >
                     <i data-lucide="folder-plus" class="w-4 h-4"></i>
                     <span>保存先フォルダを選択する</span>
@@ -1119,7 +1143,7 @@
             <p id="install-guide-text" class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">
               iPhone：Safariの共有ボタン →「ホーム画面に追加」。Android：Chromeのメニュー →「アプリをインストール」または「ホーム画面に追加」。
             </p>
-            <button type="button" id="install-app-btn" onclick="promptInstallApp()" class="hidden w-full h-12 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold items-center justify-center gap-2">
+            <button type="button" id="install-app-btn" onclick="promptInstallApp()" class="hidden w-full h-12 rounded-xl bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold items-center justify-center gap-2">
               <i data-lucide="download" class="w-4 h-4"></i>
               <span>この端末にインストール</span>
             </button>
@@ -1127,12 +1151,12 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.9.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.10.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
         <div class="p-5 bg-washi-card dark:bg-sumi-card border-t border-washi-border dark:border-sumi-border shrink-0">
-          <button onclick="closeSettingsModal()" class="w-full h-12 rounded-xl bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg font-bold text-sm">
+          <button onclick="closeSettingsModal()" class="w-full h-12 rounded-xl bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg font-bold text-sm">
             設定を閉じる
           </button>
         </div>
@@ -1812,7 +1836,7 @@
         const btn = document.getElementById('theme-mode-' + m);
         if (!btn) return;
         btn.className = appSettings.themeMode === m
-          ? 'flex-1 h-11 rounded-full bg-[#8A6D34] dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
+          ? 'flex-1 h-11 rounded-full bg-kin-deep dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
           : 'flex-1 h-11 rounded-full border border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone text-[13px] font-bold transition';
       });
     }
@@ -1998,7 +2022,7 @@
 
       // APIキー未設定時は勝手にダミー文字を入れず、設定導線と手入力・Web検索を案内する
       if (!apiKey) {
-        statusMsg.textContent = '⚠️ AI解析を使うには、設定画面から無料のGemini APIキーを登録してください（未設定のため手入力・Google検索をご利用いただけます）。';
+        statusMsg.textContent = 'AI解析を使うには、設定画面から無料のGemini APIキーを登録してください（未設定のため手入力・Google検索をご利用いただけます）。';
         keyShortcut.classList.remove('hidden');
         return;
       }
@@ -2011,7 +2035,7 @@
       aiBusy = true;
       btn.disabled = true;
       btnText.textContent = 'AIとネット情報で解析中...';
-      statusMsg.textContent = '🔍 ラベル文字の読み取りとインターネット上の酒蔵・銘柄情報を検索しています...';
+      statusMsg.textContent = 'ラベル文字の読み取りとインターネット上の酒蔵・銘柄情報を検索しています...';
       // v1.7.4: 処理中であることと待ち時間の目安が分かる表示（スピナー＋経過時間＋段階）
       const progressEl = document.getElementById('ai-progress');
       const progressText = document.getElementById('ai-progress-text');
@@ -2130,7 +2154,7 @@ ${jsonShape}`;
             // v1.9.0: 累積待ち時間の上限（開始から100秒を超えたら追加試行を打ち切る）
             if (i > 0 && Date.now() - aiStartedAt > 100000) break;
             const attempt = attemptList[i];
-            if (i > 0) { aiStage = '別の方法で再試行中'; renderAiProgress(); statusMsg.textContent = '🔍 別の方法で再試行しています...'; }
+            if (i > 0) { aiStage = '別の方法で再試行中'; renderAiProgress(); statusMsg.textContent = '別の方法で再試行しています...'; }
             const r = await callGemini(attempt.model, attempt.grounding);
             if (r.ok) {
               const candidate = extractJsonFromAiResponse(r.text);
@@ -2160,7 +2184,7 @@ ${jsonShape}`;
         if (!outcome.parsed && RETRYABLE_KINDS.includes(outcome.lastKind) && Date.now() - aiStartedAt < 60000) {
           // 撮影直後の一時的な通信の乱れやAI側の混雑は、少し待つと通ることが多いため自動で再試行する
           aiStage = '少し待って再試行中'; renderAiProgress();
-          statusMsg.textContent = '🔍 少し待って再試行しています...';
+          statusMsg.textContent = '少し待って再試行しています...';
           await new Promise(res => setTimeout(res, window.__aiRetryDelayMs != null ? window.__aiRetryDelayMs : 2500));
           outcome = await runAttempts([
             { model: AI_MODELS[0], grounding: false },
@@ -2179,13 +2203,13 @@ ${jsonShape}`;
         if (detailsEl) detailsEl.open = true;
         buzz(12);
         statusMsg.textContent = usedGrounding
-          ? `✨ 解析完了：「${parsed.brand || '銘柄'}」の情報をネット検索結果とあわせて入力しました`
-          : `✨ 解析完了：「${parsed.brand || '銘柄'}」の情報を入力しました（ネット検索なし。蔵元・特徴は必要に応じて確認してください）`;
+          ? `解析完了：「${parsed.brand || '銘柄'}」の情報をネット検索結果とあわせて入力しました`
+          : `解析完了：「${parsed.brand || '銘柄'}」の情報を入力しました（ネット検索なし。蔵元・特徴は必要に応じて確認してください）`;
         showToast(usedGrounding ? 'AIとネット情報から自動入力しました' : 'AIから自動入力しました');
       } catch (err) {
         console.error('AI Analysis Error:', err);
         const msg = err && err.name === 'AbortError' ? '通信がタイムアウトしました。電波の良い場所で再試行してください' : err.message;
-        statusMsg.textContent = `❌ AI解析エラー: ${msg}（手入力・下のGoogle検索ボタンでも記録できます）`;
+        statusMsg.textContent = `AI解析エラー: ${msg}（手入力・下のGoogle検索ボタンでも記録できます）`;
       } finally {
         stopAiProgress();
         aiBusy = false;
@@ -2346,11 +2370,11 @@ ${jsonShape}`;
 
     async function getOcrWorker(statusMsg) {
       if (ocrWorker) return ocrWorker;
-      statusMsg.textContent = '🔍 文字読み取りの準備をしています…（初回は文字データの読み込みに少し時間がかかります）';
+      statusMsg.textContent = '文字読み取りの準備をしています…（初回は文字データの読み込みに少し時間がかかります）';
       ocrWorker = await window.Tesseract.createWorker('jpn_vert', 1, {
         logger: (m) => {
           if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
-            statusMsg.textContent = `🔍 ラベルの文字を読み取っています… ${Math.round(m.progress * 100)}%`;
+            statusMsg.textContent = `ラベルの文字を読み取っています… ${Math.round(m.progress * 100)}%`;
           }
         }
       });
@@ -2545,7 +2569,7 @@ ${jsonShape}`;
     let paddleOcrPromise = null;
     function getPaddleOcr(statusMsg) {
       if (!paddleOcrPromise) {
-        statusMsg.textContent = '🔍 高精度の文字読み取りを準備しています…（初回はモデル取得で1〜2分かかることがあります。Wi-Fi推奨）';
+        statusMsg.textContent = '高精度の文字読み取りを準備しています…（初回はモデル取得で1〜2分かかることがあります。Wi-Fi推奨）';
         paddleOcrPromise = import('https://cdn.jsdelivr.net/npm/@paddleocr/paddleocr-js@0.4.2/+esm')
           .then(mod => mod.PaddleOCR.create({ lang: 'japan', ocrVersion: 'PP-OCRv6' }))
           .catch(err => { paddleOcrPromise = null; throw err; });
@@ -2554,7 +2578,7 @@ ${jsonShape}`;
     }
     async function runPaddleOcr(statusMsg) {
       const ocr = await getPaddleOcr(statusMsg);
-      statusMsg.textContent = '🔍 ラベルの文字を読み取っています...';
+      statusMsg.textContent = 'ラベルの文字を読み取っています...';
       const full = await makeOcrImageDataUrl(1);
       const [result] = await ocr.predict(full.canvas);
       return (result.items || []).map(item => {
@@ -2569,7 +2593,7 @@ ${jsonShape}`;
       const lines = [];
       const half = await makeOcrImageDataUrl(0.5, true);
       const full = await makeOcrImageDataUrl(1, true);
-      statusMsg.textContent = '🔍 縦書きの文字を読み取っています...';
+      statusMsg.textContent = '縦書きの文字を読み取っています...';
       if (ocrWorkerLang !== 'jpn_vert') { await worker.reinitialize('jpn_vert'); ocrWorkerLang = 'jpn_vert'; }
       await worker.setParameters({ tessedit_pageseg_mode: '5' });
       let ret = await worker.recognize(half.dataUrl, {}, { blocks: true, text: true });
@@ -2578,7 +2602,7 @@ ${jsonShape}`;
       ret = await worker.recognize(full.dataUrl, {}, { blocks: true, text: true });
       lines.push(...ocrLinesFromData(ret.data, full.height));
       if (token !== ocrRunToken) return lines;
-      statusMsg.textContent = '🔍 横書きの文字を読み取っています...';
+      statusMsg.textContent = '横書きの文字を読み取っています...';
       await worker.reinitialize('jpn');
       ocrWorkerLang = 'jpn';
       await worker.setParameters({ tessedit_pageseg_mode: '11' });
@@ -2614,7 +2638,7 @@ ${jsonShape}`;
         } catch (paddleErr) {
           console.warn('PaddleOCR unavailable, falling back to Tesseract:', paddleErr);
           if (token !== ocrRunToken) return;
-          statusMsg.textContent = '🔍 別の方法で文字を読み取っています...';
+          statusMsg.textContent = '別の方法で文字を読み取っています...';
           lines = await runTesseractOcr(statusMsg, token);
         }
         if (token !== ocrRunToken) return;
@@ -2623,7 +2647,7 @@ ${jsonShape}`;
         renderOcrCandidates(result);
         warmOcrAssets();
         if (result.brands.length || result.spec || result.breweries.length) {
-          statusMsg.textContent = '✨ 読み取りました。候補をタップすると入力されます（間違いを含むことがあるので確認してください）。';
+          statusMsg.textContent = '読み取りました。候補をタップすると入力されます（間違いを含むことがあるので確認してください）。';
           buzz(12);
         } else if (result.rawLines.length) {
           statusMsg.textContent = '文字は読み取れましたが、銘柄らしい候補は見つかりませんでした。「読み取り結果をすべて見る」から選ぶか、手入力してください。';
@@ -2634,7 +2658,7 @@ ${jsonShape}`;
       } catch (err) {
         console.error('OCR Error:', err);
         if (token !== ocrRunToken) return;
-        statusMsg.textContent = '❌ 文字読み取りに失敗しました。通信環境を確認して再試行するか、手入力・AI解析をご利用ください。';
+        statusMsg.textContent = '文字読み取りに失敗しました。通信環境を確認して再試行するか、手入力・AI解析をご利用ください。';
       } finally {
         ocrBusy = false;
         if (token === ocrRunToken) {
@@ -2696,7 +2720,7 @@ ${jsonShape}`;
         `■ 評価：${stars}`,
         tasteLine,
         item.memo ? `\n📝 メモ：\n${item.memo}` : '',
-        item.aiNotes ? `\n✨ お酒の特徴：\n${item.aiNotes}` : ''
+        item.aiNotes ? `\nお酒の特徴：\n${item.aiNotes}` : ''
       ].filter(Boolean);
 
       const shareText = lines.join('\n');
@@ -3012,10 +3036,10 @@ ${jsonShape}`;
         ? (mapMode === 'brewery' ? `蔵元の県が分からない記録 ${unplaced}件（記録の編集で「蔵元の都道府県」を入れると表示されます）` : `場所の県が分からない記録 ${unplaced}件`)
         : '';
       document.getElementById('map-mode-brewery').className = mapMode === 'brewery'
-        ? 'flex-1 h-11 rounded-full bg-[#8A6D34] dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
+        ? 'flex-1 h-11 rounded-full bg-kin-deep dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
         : 'flex-1 h-11 rounded-full border border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone text-[13px] font-bold transition';
       document.getElementById('map-mode-places').className = mapMode === 'places'
-        ? 'flex-1 h-11 rounded-full bg-[#8A6D34] dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
+        ? 'flex-1 h-11 rounded-full bg-kin-deep dark:bg-[#C9A44C] text-white dark:text-[#141311] text-[13px] font-bold transition'
         : 'flex-1 h-11 rounded-full border border-washi-border dark:border-sumi-border text-washi-stone dark:text-sumi-stone text-[13px] font-bold transition';
       if (mapSheetOverride) {
         renderMapSheet(mapSheetOverride.title, mapSheetOverride.items);
@@ -3044,13 +3068,13 @@ ${jsonShape}`;
       const rows = items.slice(0, 30).map(item => `
         <button type="button" onclick="openDetailModal('${item.id}')" class="w-full flex items-center gap-3 py-2.5 border-b border-washi-border dark:border-sumi-border text-left active:opacity-60">
           <span class="font-mincho font-bold text-[15px] text-washi-ink dark:text-sumi-ink truncate">${escapeHtml(item.brand)}</span>
-          <span class="text-[12px] text-washi-stone dark:text-sumi-stone truncate flex-1">${escapeHtml(item.spec || '')}</span>
+          <span class="text-[13px] text-washi-stone dark:text-sumi-stone truncate flex-1">${escapeHtml(item.spec || '')}</span>
           <span class="text-[13px] text-kin dark:text-kin-bright shrink-0">${'★'.repeat(item.rating || 0)}</span>
         </button>`).join('');
       el.innerHTML = `
         <div class="flex items-baseline gap-3">
           <span class="font-mincho font-bold text-[17px] text-washi-ink dark:text-sumi-ink">${escapeHtml(title)}</span>
-          <span class="text-[12px] text-washi-stone dark:text-sumi-stone">${items.length}献</span>
+          <span class="text-[13px] text-washi-stone dark:text-sumi-stone">${items.length}献</span>
         </div>
         ${items.length ? rows : '<p class="text-[13px] text-washi-stone dark:text-sumi-stone mt-2">県やピンをタップすると、その地域の記録が出ます。</p>'}`;
     }
@@ -3193,18 +3217,42 @@ ${jsonShape}`;
         setTimeout(() => el.classList.remove(dirClass), 480);
       });
     }
+    function setNavState(active) {
+      ['list', 'map', 'taste'].forEach(name => {
+        const icon = document.getElementById('nav-' + name + '-icon');
+        const dot = document.getElementById('nav-' + name + '-dot');
+        if (!icon || !dot) return;
+        icon.className = 'nav-icon-wrap leading-none ' + (name === active
+          ? 'nav-pill-on text-washi-ink dark:text-sumi-ink'
+          : 'text-washi-stone dark:text-sumi-stone');
+        dot.className = name === active
+          ? 'w-[7px] h-[7px] rounded-full bg-[#84CC16] nav-dot-pop'
+          : 'w-[7px] h-[7px]';
+      });
+    }
+    function showTasteView() {
+      const switching = currentMainView !== 'taste';
+      currentMainView = 'taste';
+      document.getElementById('list-controls').classList.add('hidden');
+      document.getElementById('list-counts').classList.add('hidden');
+      document.getElementById('log-list-container').classList.add('hidden');
+      document.getElementById('map-view').classList.add('hidden');
+      document.getElementById('taste-view').classList.remove('hidden');
+      if (switching) shojiSlide([document.getElementById('taste-view')], 'shoji-r');
+      setNavState('taste');
+      window.scrollTo({ top: 0 });
+      renderTasteView();
+    }
     function showMapView() {
       const switching = currentMainView !== 'map';
       currentMainView = 'map';
       document.getElementById('list-controls').classList.add('hidden');
       document.getElementById('list-counts').classList.add('hidden');
       document.getElementById('log-list-container').classList.add('hidden');
+      document.getElementById('taste-view').classList.add('hidden');
       document.getElementById('map-view').classList.remove('hidden');
       if (switching) shojiSlide([document.getElementById('map-view')], 'shoji-r');
-      document.getElementById('nav-list-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
-      document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px]';
-      document.getElementById('nav-map-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
-      document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16] nav-dot-pop';
+      setNavState('map');
       window.scrollTo({ top: 0 });
       initMapGestures();
       renderMap();
@@ -3213,15 +3261,83 @@ ${jsonShape}`;
       const switching = currentMainView !== 'list';
       currentMainView = 'list';
       document.getElementById('map-view').classList.add('hidden');
+      document.getElementById('taste-view').classList.add('hidden');
       document.getElementById('list-controls').classList.remove('hidden');
       document.getElementById('list-counts').classList.remove('hidden');
       document.getElementById('log-list-container').classList.remove('hidden');
       if (switching) shojiSlide([document.getElementById('list-controls'), document.getElementById('list-counts'), document.getElementById('log-list-container')], 'shoji-l');
-      document.getElementById('nav-map-icon').className = 'text-washi-stone dark:text-sumi-stone leading-none';
-      document.getElementById('nav-map-dot').className = 'w-[7px] h-[7px]';
-      document.getElementById('nav-list-icon').className = 'text-washi-ink dark:text-sumi-ink leading-none';
-      document.getElementById('nav-list-dot').className = 'w-[7px] h-[7px] rounded-full bg-[#84CC16] nav-dot-pop';
+      setNavState('list');
       if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ===== 好みの蔵（v1.10.0: 端末内集計のみ、外部送信なし） =====
+    function renderTasteView() {
+      const body = document.getElementById('taste-body');
+      const logs = sakeLogs;
+      document.getElementById('taste-total').textContent = logs.length ? `記録 ${logs.length} 献から` : '';
+      if (logs.length < 5) {
+        body.innerHTML = `<p class="mt-10 font-mincho text-[17px] leading-loose text-washi-ink dark:text-sumi-ink">傾向が見えてくるまで、あと ${5 - logs.length} 献。</p>
+          <p class="mt-3 text-[13px] leading-relaxed text-washi-stone dark:text-sumi-stone">5献ほど記録すると、よく選ぶスペックや味わいの傾向、次の一献の方向性がここに現れます。</p>`;
+        return;
+      }
+      const rated = logs.filter(l => (l.rating || 0) > 0);
+      const loved = logs.filter(l => (l.rating || 0) >= 4);
+      const axes = [['sweet','甘み'],['acidity','酸味'],['umami','旨み'],['aroma','香り'],['finish','キレ']];
+      const avgTaste = (list) => axes.map(([k]) => {
+        const vals = list.map(l => l.taste && l.taste[k]).filter(v => v > 0);
+        return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      });
+      const avgAll = avgTaste(logs), avgLoved = avgTaste(loved);
+      const countBy = (fn) => {
+        const m = new Map();
+        logs.forEach(l => { const k = fn(l); if (k) m.set(k, (m.get(k) || 0) + 1); });
+        return [...m.entries()].sort((a, b) => b[1] - a[1]);
+      };
+      const specFamily = (s) => /大吟醸/.test(s || '') ? '大吟醸系' : /吟醸/.test(s || '') ? '吟醸系' : /純米/.test(s || '') ? '純米系' : /本醸造/.test(s || '') ? '本醸造系' : 'その他';
+      const specs = countBy(l => specFamily(l.spec));
+      const breweries = countBy(l => (l.brewery || '').replace(/（.*?）/g, '').trim()).slice(0, 3);
+      const prefs = countBy(l => breweryPrefOf(l)).slice(0, 3);
+      const topSpec = specs[0];
+      const topAxisIdx = avgLoved.some(v => v > 0)
+        ? avgLoved.indexOf(Math.max(...avgLoved)) : avgAll.indexOf(Math.max(...avgAll));
+      const axisWord = ['甘みのある','酸の立った','旨みの深い','香りの華やかな','キレのよい'][topAxisIdx];
+      const bar = (label, value, max, color) => `
+        <div class="flex items-center gap-3 py-1.5">
+          <span class="w-20 shrink-0 text-[13px] text-washi-ink dark:text-sumi-ink">${escapeHtml(label)}</span>
+          <span class="flex-1 h-[6px] bg-washi-subtle dark:bg-sumi-subtle rounded-full overflow-hidden"><span class="block h-full rounded-full" style="width:${max ? Math.round(value / max * 100) : 0}%;background:${color}"></span></span>
+          <span class="w-10 shrink-0 text-right text-[13px] text-washi-stone dark:text-sumi-stone">${value}献</span>
+        </div>`;
+      const tasteRows = axes.map(([k, label], i) => `
+        <div class="flex items-center gap-3 py-1.5">
+          <span class="w-10 shrink-0 text-[13px] text-washi-ink dark:text-sumi-ink">${label}</span>
+          <span class="flex-1">
+            <span class="block h-[5px] bg-washi-subtle dark:bg-sumi-subtle rounded-full overflow-hidden"><span class="block h-full rounded-full bg-[#B3AB9D]" style="width:${Math.round(avgAll[i] / 5 * 100)}%"></span></span>
+            <span class="block h-[5px] mt-[3px] bg-washi-subtle dark:bg-sumi-subtle rounded-full overflow-hidden"><span class="block h-full rounded-full bg-kin" style="width:${Math.round(avgLoved[i] / 5 * 100)}%"></span></span>
+          </span>
+          <span class="w-14 shrink-0 text-right text-[13px] text-washi-stone dark:text-sumi-stone">${avgLoved[i] ? avgLoved[i].toFixed(1) : '—'}</span>
+        </div>`).join('');
+      const lovedList = [...loved].sort((a, b) => (b.rating - a.rating) || String(b.date).localeCompare(String(a.date))).slice(0, 5);
+      const recentPhotos = logs.filter(l => l.photo).slice(0, 8);
+      body.innerHTML = `
+        <p class="mt-8 font-mincho text-[22px] leading-relaxed text-washi-ink dark:text-sumi-ink">${escapeHtml(topSpec[0])}をよく選び、<br>${axisWord}一献に惹かれる傾向です。</p>
+        ${recentPhotos.length ? `<div class="mt-6 flex gap-2 overflow-x-auto no-scrollbar">${recentPhotos.map(l => `<img src="${l.photo}" alt="${escapeHtml(l.brand)}" class="w-14 h-14 object-cover shrink-0 border border-washi-border dark:border-sumi-border" />`).join('')}</div>` : ''}
+        <h3 class="mt-10 font-mincho text-[13px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">味わいの傾向</h3>
+        <div class="mt-3">${tasteRows}</div>
+        <p class="mt-2 text-[11px] text-washi-stone dark:text-sumi-stone">灰色＝全記録の平均、金＝★4以上の平均（数字は★4以上）</p>
+        <h3 class="mt-10 font-mincho text-[13px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">選ぶスペック</h3>
+        <div class="mt-3">${specs.map(([k, v]) => bar(k, v, specs[0][1], specColor(k === '大吟醸系' ? '大吟醸' : k === '吟醸系' ? '吟醸' : k === '純米系' ? '純米' : k === '本醸造系' ? '本醸造' : ''))).join('')}</div>
+        ${breweries.length ? `<h3 class="mt-10 font-mincho text-[13px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">よく飲む蔵元</h3>
+        <div class="mt-3">${breweries.map(([k, v]) => bar(k, v, breweries[0][1], '#263B5E')).join('')}</div>` : ''}
+        ${prefs.length ? `<h3 class="mt-10 font-mincho text-[13px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">蔵元の土地</h3>
+        <p class="mt-3 text-[15px] text-washi-ink dark:text-sumi-ink">${prefs.map(([k, v]) => `${escapeHtml(k)} ${v}献`).join('　・　')}</p>` : ''}
+        ${lovedList.length ? `<h3 class="mt-10 font-mincho text-[13px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">心に残った一献</h3>
+        <div class="mt-2">${lovedList.map(l => `
+          <button type="button" onclick="openDetailModal('${l.id}')" data-ink class="w-full flex items-baseline justify-between gap-3 py-3 border-b border-washi-border dark:border-sumi-border text-left">
+            <span class="font-mincho text-[17px] font-bold text-washi-ink dark:text-sumi-ink truncate">${escapeHtml(l.brand)}</span>
+            <span class="shrink-0 text-[13px] text-kin">${'★'.repeat(l.rating)}<span class="text-washi-stone dark:text-sumi-stone"> ${escapeHtml(l.spec || '')}</span></span>
+          </button>`).join('')}</div>` : ''}
+        <h3 class="mt-10 font-mincho text-[13px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">次の一献の方向性</h3>
+        <p class="mt-3 text-[15px] leading-loose text-washi-ink dark:text-sumi-ink">好みの軸は${axes[topAxisIdx][1]}。${escapeHtml(topSpec[0])}で${axisWord}銘柄、${prefs.length ? escapeHtml(prefs[0][0]) + '以外の土地の蔵' : 'まだ飲んでいない土地の蔵'}を試すと、新しい出会いがありそうです。</p>`;
     }
 
     // 買った店（v1.7.0：飲んだ場所と同じ検知＋手入力）
@@ -3340,6 +3456,15 @@ ${jsonShape}`;
       renderLogList();
     }
 
+    // v1.10.0: スペック種別の色の手がかり（金=大吟醸系、藍=吟醸系、杉緑=純米系、茶=本醸造系）
+    function specColor(spec) {
+      const s = spec || '';
+      if (/大吟醸/.test(s)) return '#9E7B2F';
+      if (/吟醸/.test(s)) return '#263B5E';
+      if (/純米/.test(s)) return '#65A30D';
+      if (/本醸造/.test(s)) return '#8A6D34';
+      return '#B3AB9D';
+    }
     function renderLogList() {
       const container = document.getElementById('log-list-container');
       const query = document.getElementById('search-input').value.trim().toLowerCase();
@@ -3413,7 +3538,7 @@ ${jsonShape}`;
           lastDateHeader = item.date;
           groupHeaderHtml += `
             <div class="pt-8 pb-1">
-              <span class="font-mincho text-[12px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">${escapeHtml(dateGroupLabel(item.date))}</span>
+              <span class="font-mincho text-[13px] tracking-[0.28em] text-washi-stone dark:text-sumi-stone">${escapeHtml(dateGroupLabel(item.date))}</span>
             </div>
           `;
         }
@@ -3435,17 +3560,17 @@ ${jsonShape}`;
                 <h3 class="font-mincho text-[22px] font-bold text-washi-ink dark:text-sumi-ink leading-snug line-clamp-2">
                   ${escapeHtml(item.brand)}
                 </h3>
-                ${count > 1 ? `<span class="shrink-0 text-[12px] font-bold text-ai dark:text-kin-bright mt-1.5">${count}回目</span>` : ''}
+                ${count > 1 ? `<span class="shrink-0 text-[13px] font-bold text-ai dark:text-kin-bright mt-1.5">${count}回目</span>` : ''}
               </div>
-              <p class="text-[14px] text-washi-stone dark:text-sumi-stone mt-1.5 truncate">${escapeHtml(item.spec || '日本酒')}</p>
+              <p class="text-[15px] text-washi-stone dark:text-sumi-stone mt-1.5 truncate flex items-center gap-1.5"><span class="w-2 h-2 rounded-full shrink-0" style="background:${specColor(item.spec)}"></span><span class="truncate">${escapeHtml(item.spec || '日本酒')}</span></p>
               <p class="text-[13px] text-washi-stone/85 dark:text-sumi-stone/85 truncate">${escapeHtml(item.brewery || '蔵元未設定')}</p>
               <div class="flex items-center justify-between gap-2 mt-2.5">
                 <div class="text-[15px] tracking-[0.08em]">${starsHtml}</div>
-                ${item.place ? `<span class="text-[12px] text-washi-stone dark:text-sumi-stone truncate">${escapeHtml(item.place)}</span>` : ''}
+                ${item.place ? `<span class="text-[13px] text-washi-stone dark:text-sumi-stone truncate">${escapeHtml(item.place)}</span>` : ''}
               </div>
               ${item.isLimited ? `
-                <p class="mt-2 flex items-center gap-1.5 text-[12px] text-washi-stone dark:text-sumi-stone">
-                  <span class="w-2 h-2 rounded-full bg-[#84CC16] shrink-0"></span>
+                <p class="mt-2 flex items-center gap-1.5 text-[13px] text-washi-stone dark:text-sumi-stone">
+                  <span class="w-2 h-2 rounded-full bg-shu shrink-0"></span>
                   限定ボトル
                 </p>
               ` : ''}
@@ -3590,12 +3715,12 @@ ${jsonShape}`;
 
       if (isLimited) {
         card.className = 'w-full h-14 px-4 rounded-2xl border border-shu bg-shu-light/60 dark:bg-shu-dark/60 flex items-center justify-between transition';
-        badge.className = 'px-2 py-0.5 rounded-xs text-xs font-mincho font-bold bg-shu text-white';
+        badge.className = 'px-2 py-0.5 rounded-sm text-xs font-mincho font-bold bg-shu text-white';
         pill.className = 'w-12 h-7 rounded-full bg-shu p-1 transition flex items-center';
         knob.className = 'w-5 h-5 rounded-full bg-white shadow-xs transition-transform translate-x-5';
       } else {
         card.className = 'w-full h-14 px-4 rounded-2xl border border-washi-border dark:border-sumi-border bg-washi-card dark:bg-sumi-card flex items-center justify-between transition';
-        badge.className = 'px-2 py-0.5 rounded-xs text-xs font-mincho font-bold bg-washi-subtle dark:bg-sumi-subtle text-washi-stone';
+        badge.className = 'px-2 py-0.5 rounded-sm text-xs font-mincho font-bold bg-washi-subtle dark:bg-sumi-subtle text-washi-stone';
         pill.className = 'w-12 h-7 rounded-full bg-washi-border dark:bg-sumi-subtle p-1 transition flex items-center';
         knob.className = 'w-5 h-5 rounded-full bg-white shadow-xs transition-transform translate-x-0';
       }
@@ -3645,7 +3770,7 @@ ${jsonShape}`;
       document.querySelectorAll('.memo-tag').forEach(btn => {
         const active = parts.includes(btn.dataset.tag);
         btn.className = active
-          ? 'memo-tag h-11 px-4 rounded-full bg-[#8A6D34] dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold'
+          ? 'memo-tag h-11 px-4 rounded-full bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold'
           : 'memo-tag h-11 px-4 rounded-full bg-washi-subtle dark:bg-sumi-subtle text-sm text-washi-ink dark:text-sumi-ink';
       });
     }
@@ -3809,7 +3934,7 @@ ${jsonShape}`;
         historyBox.classList.remove('hidden');
         document.getElementById('detail-brand-count').textContent = sameBrandRecords.length;
         document.getElementById('detail-history-dates').innerHTML = sameBrandRecords.map(r => `
-          <span class="px-2.5 py-1 rounded-lg text-xs ${r.id === item.id ? 'bg-ai text-white dark:bg-kin-bright dark:text-sumi-bg font-bold' : 'bg-washi-subtle dark:bg-sumi-subtle text-washi-ink dark:text-sumi-ink'}">
+          <span class="px-2.5 py-1 rounded-xl text-xs ${r.id === item.id ? 'bg-ai text-white dark:bg-kin-bright dark:text-sumi-bg font-bold' : 'bg-washi-subtle dark:bg-sumi-subtle text-washi-ink dark:text-sumi-ink'}">
             ${formatJapaneseDate(r.date)}
           </span>
         `).join('');
@@ -3937,11 +4062,11 @@ ${jsonShape}`;
         // 設定済みのときは点を表示しない（常時表示は注意喚起にならないため）
         aiDot.className = 'hidden';
         settingsAiBadge.textContent = 'AI＋ネット検索 有効';
-        settingsAiBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold';
+        settingsAiBadge.className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold';
       } else {
         aiDot.className = 'absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-amber-500 border-2 border-white dark:border-[#141311]';
         settingsAiBadge.textContent = '未設定';
-        settingsAiBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold';
+        settingsAiBadge.className = 'text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold';
       }
 
       document.getElementById('custom-api-key-input').value = appSettings.customApiKey || '';
@@ -3951,15 +4076,15 @@ ${jsonShape}`;
       if (selectedDirectoryHandle) {
         folderLabel.textContent = selectedDirectoryHandle.name;
         syncBadge.textContent = '自動同期中';
-        syncBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold shrink-0';
+        syncBadge.className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 font-bold shrink-0';
       } else if (appSettings.customFolderName) {
         folderLabel.textContent = appSettings.customFolderName;
         syncBadge.textContent = '指定済';
-        syncBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-ai-light dark:bg-ai-dark text-ai dark:text-sky-300 font-bold shrink-0';
+        syncBadge.className = 'text-[11px] px-2 py-0.5 rounded bg-ai-light dark:bg-ai-dark text-ai dark:text-sky-300 font-bold shrink-0';
       } else {
         folderLabel.textContent = '未選択（下のボタンでフォルダを指定）';
         syncBadge.textContent = '待機中';
-        syncBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-washi-subtle dark:bg-sumi-subtle text-washi-stone shrink-0';
+        syncBadge.className = 'text-[11px] px-2 py-0.5 rounded bg-washi-subtle dark:bg-sumi-subtle text-washi-stone shrink-0';
       }
 
       document.querySelectorAll('.storage-option').forEach(el => {
