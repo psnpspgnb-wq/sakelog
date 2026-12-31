@@ -278,7 +278,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.10.0
+            SAKElog v1.11.0
           </p>
         </div>
       </div>
@@ -698,6 +698,7 @@
                 class="w-full h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
               />
               <p id="place-status" class="hidden mt-2 text-xs leading-relaxed text-washi-stone dark:text-sumi-stone"></p>
+              <div id="place-candidates" class="hidden mt-3"></div>
               <div id="place-recent" class="hidden flex flex-wrap gap-2 mt-3"></div>
               <p class="text-[11px] text-washi-stone dark:text-sumi-stone mt-2">位置情報はこの端末内にのみ保存されます</p>
             </div>
@@ -718,6 +719,7 @@
                 class="w-full h-12 px-3 bg-washi-bg dark:bg-sumi-bg border border-washi-border dark:border-sumi-border rounded-xl text-washi-ink dark:text-sumi-ink focus:border-ai focus:outline-none"
               />
               <p id="shop-status" class="hidden mt-2 text-xs leading-relaxed text-washi-stone dark:text-sumi-stone"></p>
+              <div id="shop-candidates" class="hidden mt-3"></div>
               <div id="shop-recent" class="hidden flex flex-wrap gap-2 mt-3"></div>
             </div>
 
@@ -1151,7 +1153,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.10.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.11.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2269,6 +2271,71 @@ ${jsonShape}`;
       return (data.display_name || '').split(',')[0].trim();
     }
 
+    // v1.11.0: 周辺の飲食店／酒販店候補（OpenStreetMap Overpass、無料・キー不要）
+    function distanceMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000, rad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+    async function fetchPlaceCandidates(lat, lng, kind) {
+      const filter = kind === 'shop'
+        ? '["shop"~"alcohol|wine|beverages"]'
+        : '["amenity"~"restaurant|bar|pub"]';
+      const query = `[out:json][timeout:15];(node${filter}(around:400,${lat},${lng});way${filter}(around:400,${lat},${lng}););out center 40;`;
+      const res = await fetch('https://overpass-api.de/api/interpreter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'data=' + encodeURIComponent(query)
+      });
+      if (!res.ok) throw new Error('overpass-failed');
+      const data = await res.json();
+      const cuisineLabel = { japanese: '和食', sushi: '寿司', izakaya: '居酒屋', sake: '日本酒', ramen: 'ラーメン', chinese: '中華', italian: 'イタリアン', french: 'フレンチ', korean: '韓国料理', yakiniku: '焼肉', yakitori: '焼き鳥' };
+      const seen = new Set();
+      const items = (data.elements || []).map(el => {
+        const tags = el.tags || {};
+        const name = (tags.name || '').trim();
+        const elLat = el.lat != null ? el.lat : el.center && el.center.lat;
+        const elLng = el.lon != null ? el.lon : el.center && el.center.lon;
+        if (!name || elLat == null) return null;
+        const cuisine = (tags.cuisine || '').split(';')[0].trim();
+        const sakeFriendly = /japanese|sushi|izakaya|sake|yakitori|yakiniku/.test(tags.cuisine || '') || tags.amenity === 'bar' || tags.amenity === 'pub';
+        return {
+          name, lat: elLat, lng: elLng,
+          dist: distanceMeters(lat, lng, elLat, elLng),
+          label: cuisineLabel[cuisine] || (tags.amenity === 'bar' ? 'バー' : tags.amenity === 'pub' ? 'パブ' : tags.shop ? '酒販店' : '飲食店'),
+          sakeFriendly
+        };
+      }).filter(Boolean).filter(it => {
+        if (seen.has(it.name)) return false;
+        seen.add(it.name);
+        return true;
+      });
+      items.sort((a, b) => (b.sakeFriendly - a.sakeFriendly) || (a.dist - b.dist));
+      return items.slice(0, 8);
+    }
+    function renderPlaceCandidates(containerId, items, onPick) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = '';
+      if (!items.length) { wrap.classList.add('hidden'); return; }
+      const head = document.createElement('p');
+      head.className = 'text-[11px] font-bold tracking-[0.2em] text-washi-stone dark:text-sumi-stone mb-1';
+      head.textContent = '近くのお店から選ぶ';
+      wrap.appendChild(head);
+      items.forEach(it => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-ink', '');
+        b.className = 'w-full flex items-baseline justify-between gap-3 py-3 border-b border-washi-border dark:border-sumi-border text-left';
+        b.innerHTML = `<span class="min-w-0"><span class="font-mincho text-[15px] font-bold text-washi-ink dark:text-sumi-ink">${escapeHtml(it.name)}</span>
+          <span class="ml-2 text-[11px] text-washi-stone dark:text-sumi-stone">${escapeHtml(it.label)}</span></span>
+          <span class="shrink-0 text-[13px] text-washi-stone dark:text-sumi-stone">約${it.dist}m</span>`;
+        b.addEventListener('click', () => onPick(it));
+        wrap.appendChild(b);
+      });
+      wrap.classList.remove('hidden');
+    }
+
     async function detectCurrentPlace() {
       if (placeDetectBusy) return;
       const btn = document.getElementById('place-detect-btn');
@@ -2288,6 +2355,21 @@ ${jsonShape}`;
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
         currentPlaceCoords = { lat, lng };
+        setPlaceStatus('近くの飲食店を探しています...');
+        try {
+          const candidates = await fetchPlaceCandidates(lat, lng, 'place');
+          if (candidates.length) {
+            renderPlaceCandidates('place-candidates', candidates, (it) => {
+              document.getElementById('input-place').value = it.name;
+              currentPlaceCoords = { lat: it.lat, lng: it.lng };
+              document.getElementById('place-candidates').classList.add('hidden');
+              setPlaceStatus(`「${it.name}」を入力しました（手で直せます）。`);
+              buzz(10);
+            });
+            setPlaceStatus('近くのお店が見つかりました。下の候補から選んでください（手入力もできます）。');
+            return;
+          }
+        } catch (e) { console.warn('[SAKElog candidates]', e); }
         setPlaceStatus('場所の名前を取得しています...');
         const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=ja`;
         const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
@@ -3388,6 +3470,21 @@ ${jsonShape}`;
         const pos = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }));
         const lat = pos.coords.latitude, lng = pos.coords.longitude;
         currentShopCoords = { lat, lng };
+        setShopStatus('近くの酒販店を探しています...');
+        try {
+          const candidates = await fetchPlaceCandidates(lat, lng, 'shop');
+          if (candidates.length) {
+            renderPlaceCandidates('shop-candidates', candidates, (it) => {
+              document.getElementById('input-shop').value = it.name;
+              currentShopCoords = { lat: it.lat, lng: it.lng };
+              document.getElementById('shop-candidates').classList.add('hidden');
+              setShopStatus(`「${it.name}」を入力しました（手で直せます）。`);
+              buzz(10);
+            });
+            setShopStatus('近くのお店が見つかりました。下の候補から選んでください（手入力もできます）。');
+            return;
+          }
+        } catch (e) { console.warn('[SAKElog candidates]', e); }
         setShopStatus('店の名前を取得しています...');
         const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=ja`);
         if (!res.ok) throw new Error('geocode failed');
