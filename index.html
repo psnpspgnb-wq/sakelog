@@ -278,7 +278,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.11.0
+            SAKElog v1.12.0
           </p>
         </div>
       </div>
@@ -1013,6 +1013,22 @@
             </div>
           </div>
 
+          <!-- 0.8 一括インポート（v1.12.0） -->
+          <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border space-y-3">
+            <h3 class="text-xs font-mincho font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-1.5">
+              <i data-lucide="images" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
+              写真からの一括インポート
+            </h3>
+            <p class="text-xs text-washi-stone dark:text-sumi-stone leading-relaxed">写真フォルダからボトルの写真をまとめて選ぶと、撮影日時と位置（写真に入っている場合）を優先して自動登録します。銘柄はAI解析（キー登録時）で取得し、キーがなければ端末内OCRで読み取ります。1枚ずつ解析するため、枚数が多いと時間がかかります。</p>
+            <button type="button" id="bulk-import-btn" onclick="document.getElementById('bulk-import-input').click()" class="w-full h-12 rounded-full bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg text-sm font-bold active:scale-95 transition disabled:opacity-60">写真を選んで一括インポート</button>
+            <input type="file" id="bulk-import-input" accept="image/*" multiple class="hidden" onchange="handleBulkImport(event)" />
+            <div id="bulk-import-progress" class="hidden">
+              <div class="h-[6px] bg-washi-subtle dark:bg-sumi-subtle rounded-full overflow-hidden"><div id="bulk-import-bar" class="h-full rounded-full bg-kin transition-all" style="width:0%"></div></div>
+              <p id="bulk-import-status" class="mt-2 text-xs text-washi-stone dark:text-sumi-stone leading-relaxed"></p>
+              <button type="button" id="bulk-import-cancel" onclick="cancelBulkImport()" class="mt-2 h-10 px-4 rounded-full border border-washi-border dark:border-sumi-border text-[13px] font-bold text-washi-ink dark:text-sumi-ink active:scale-95 transition">中止する</button>
+            </div>
+          </div>
+
           <!-- 1. AI解析・インターネット検索設定（最重要） -->
           <div class="p-4 rounded-2xl bg-washi-card dark:bg-sumi-card border border-kin/50 dark:border-kin-bright/50 space-y-3">
             <div class="flex items-center justify-between">
@@ -1153,7 +1169,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.11.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.12.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -2393,6 +2409,227 @@ ${jsonShape}`;
         btn.disabled = false;
         btnText.textContent = '現在地を検知';
       }
+    }
+
+    // ===== 一括インポート（v1.12.0） =====
+    // JPEG EXIFから撮影日時とGPSを読む（外部ライブラリなし）
+    async function readExif(file) {
+      try {
+        const buf = await file.slice(0, 262144).arrayBuffer();
+        const v = new DataView(buf);
+        if (v.getUint16(0) !== 0xFFD8) return {};
+        let off = 2;
+        while (off + 4 <= v.byteLength) {
+          const marker = v.getUint16(off);
+          const size = v.getUint16(off + 2);
+          if (marker === 0xFFE1 && v.getUint32(off + 4) === 0x45786966) {
+            const tiff = off + 10;
+            const little = v.getUint16(tiff) === 0x4949;
+            const u16 = (o) => v.getUint16(o, little);
+            const u32 = (o) => v.getUint32(o, little);
+            const readIfd = (ifdOff) => {
+              const entries = {};
+              const count = u16(tiff + ifdOff);
+              for (let i = 0; i < count; i++) {
+                const e = tiff + ifdOff + 2 + i * 12;
+                entries[u16(e)] = { type: u16(e + 2), count: u32(e + 4), valueOff: e + 8, raw: u32(e + 8) };
+              }
+              return entries;
+            };
+            const typeSize = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8 };
+            const valueBytes = (ent) => {
+              const total = (typeSize[ent.type] || 1) * ent.count;
+              const start = total <= 4 ? ent.valueOff : tiff + ent.raw;
+              return new Uint8Array(buf, start, Math.min(total, buf.byteLength - start));
+            };
+            const readAscii = (ent) => new TextDecoder().decode(valueBytes(ent)).replace(/\0.*$/, '').trim();
+            const readRationals = (ent) => {
+              const bytes = valueBytes(ent);
+              const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+              const out = [];
+              for (let i = 0; i + 8 <= bytes.byteLength; i += 8) {
+                const den = dv.getUint32(i + 4, little);
+                out.push(den ? dv.getUint32(i, little) / den : 0);
+              }
+              return out;
+            };
+            const ifd0 = readIfd(u32(tiff + 4));
+            const result = {};
+            if (ifd0[0x8769]) {
+              const exif = readIfd(ifd0[0x8769].raw);
+              const dt = exif[0x9003] ? readAscii(exif[0x9003]) : '';
+              const m = dt.match(/(\d{4}):(\d{2}):(\d{2})/);
+              if (m) result.date = `${m[1]}-${m[2]}-${m[3]}`;
+            }
+            if (ifd0[0x8825]) {
+              const gps = readIfd(ifd0[0x8825].raw);
+              if (gps[2] && gps[4]) {
+                const latParts = readRationals(gps[2]);
+                const lngParts = readRationals(gps[4]);
+                let lat = (latParts[0] || 0) + (latParts[1] || 0) / 60 + (latParts[2] || 0) / 3600;
+                let lng = (lngParts[0] || 0) + (lngParts[1] || 0) / 60 + (lngParts[2] || 0) / 3600;
+                if (gps[1] && readAscii(gps[1]) === 'S') lat = -lat;
+                if (gps[3] && readAscii(gps[3]) === 'W') lng = -lng;
+                if (lat && lng) { result.lat = lat; result.lng = lng; }
+              }
+            }
+            return result;
+          }
+          if ((marker & 0xFF00) !== 0xFF00) break;
+          off += 2 + size;
+        }
+      } catch (e) { /* EXIFなしとして扱う */ }
+      return {};
+    }
+
+    async function analyzePhotoWithAi(dataUrl) {
+      const apiKey = (appSettings.customApiKey || '').trim();
+      if (!apiKey) return null;
+      const prompt = `あなたは日本酒の専門家（唎酒師）です。添付された日本酒ラベルの画像を読み取り、Google検索ツールを使ってインターネット上の正確な酒蔵・銘柄情報も確認したうえで、以下のJSON形式のみ（マークダウン記号なし）で回答してください。
+{
+  "brand": "正確な銘柄名（特定名称も含む）",
+  "kana": "銘柄のひらがな読み（ソート用）",
+  "brewery": "酒蔵名（都道府県名）",
+  "breweryPref": "蔵元の都道府県名（例：福島県）",
+  "spec": "特定名称や製法スペック（例：純米吟醸 無濾過生原酒）",
+  "isLimited": trueまたはfalse（季節限定・特約店限定・限定出荷・生原酒など限定ボトルならtrue）,
+  "aiNotes": "インターネット情報も踏まえたこのお酒の味わい・酒質の特徴、おすすめの温度帯を日本語で3行以内で簡潔に要約",
+  "taste": {"sweet": 甘みの強さ1〜5の整数, "acidity": 酸味1〜5, "umami": 旨み1〜5, "aroma": 香りの華やかさ1〜5, "finish": キレ1〜5}
+}`;
+      const attempts = [
+        { model: 'gemini-3.8-flash', grounding: true, timeout: 35000 },
+        { model: 'gemini-3.8-flash', grounding: false, timeout: 25000 },
+        { model: 'gemini-3.5-flash-lite', grounding: false, timeout: 25000 }
+      ];
+      for (const attempt of attempts) {
+        try {
+          const body = {
+            contents: [{ role: 'user', parts: [
+              { text: prompt },
+              { inlineData: { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] } }
+            ] }],
+            generationConfig: { temperature: 0.2 }
+          };
+          if (attempt.grounding) body.tools = [{ google_search: {} }];
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), attempt.timeout);
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${attempt.model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            signal: controller.signal,
+            body: JSON.stringify(body)
+          }).finally(() => clearTimeout(timer));
+          if (!res.ok) continue;
+          const result = await res.json().catch(() => null);
+          const text = result && result.candidates && result.candidates[0] && result.candidates[0].content && result.candidates[0].content.parts
+            ? result.candidates[0].content.parts.map(p => p.text || '').join('\n').trim() : '';
+          const parsed = text ? extractJsonFromAiResponse(text) : null;
+          if (parsed && parsed.brand) return parsed;
+        } catch (e) { /* 次の経路へ */ }
+      }
+      return null;
+    }
+
+    let bulkImportCancelled = false;
+    function cancelBulkImport() { bulkImportCancelled = true; }
+    async function handleBulkImport(event) {
+      const files = [...(event.target.files || [])];
+      event.target.value = '';
+      if (!files.length) return;
+      bulkImportCancelled = false;
+      const btn = document.getElementById('bulk-import-btn');
+      const box = document.getElementById('bulk-import-progress');
+      const bar = document.getElementById('bulk-import-bar');
+      const status = document.getElementById('bulk-import-status');
+      btn.disabled = true;
+      box.classList.remove('hidden');
+      let added = 0, skipped = 0, uncertain = 0;
+      for (let i = 0; i < files.length; i++) {
+        if (bulkImportCancelled) break;
+        const file = files[i];
+        status.textContent = `${i + 1} / ${files.length} 枚目を処理中…（登録 ${added}・重複スキップ ${skipped}）`;
+        bar.style.width = Math.round(i / files.length * 100) + '%';
+        try {
+          const exif = await readExif(file);
+          const date = exif.date || new Date(file.lastModified || Date.now()).toISOString().slice(0, 10);
+          let dataUrl = '';
+          if ('createImageBitmap' in window) {
+            const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => createImageBitmap(file));
+            dataUrl = drawResizedToDataUrl(bmp, bmp.width, bmp.height);
+            if (bmp.close) bmp.close();
+          } else {
+            continue;
+          }
+          let info = await analyzePhotoWithAi(dataUrl);
+          let needsCheck = false;
+          if (!info) {
+            // AIが使えない場合は端末内OCRの銘柄候補を使う
+            try {
+              const prevPhoto = currentPhotoDataUrl;
+              currentPhotoDataUrl = dataUrl;
+              const lines = await runPaddleOcr(status);
+              currentPhotoDataUrl = prevPhoto;
+              const cand = extractOcrCandidates(lines);
+              if (cand.brands.length) {
+                info = { brand: cand.brands[0], spec: cand.spec || '', brewery: cand.breweries[0] || '', isLimited: cand.limited };
+                needsCheck = true;
+              }
+            } catch (e) { /* OCRも不可 */ }
+          }
+          if (!info || !info.brand) {
+            info = { brand: '（銘柄未設定）' };
+            needsCheck = true;
+          }
+          const brandKey = computeBrandKey(info.brand, info.kana || '');
+          if (sakeLogs.some(l => l.brandKey === brandKey && l.date === date)) { skipped++; continue; }
+          let place = '';
+          if (exif.lat && exif.lng) {
+            try {
+              const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${exif.lat}&lon=${exif.lng}&zoom=18&addressdetails=1&accept-language=ja`);
+              if (res.ok) place = pickPlaceNameFromGeocode(await res.json());
+            } catch (e) { /* 場所なしで登録 */ }
+          }
+          const nowIso = new Date().toISOString();
+          sakeLogs.unshift({
+            id: `sake-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+            brand: info.brand,
+            kana: info.kana || '',
+            brandKey,
+            brewery: info.brewery || '',
+            spec: info.spec || '',
+            place,
+            lat: place && exif.lat ? exif.lat : null,
+            lng: place && exif.lng ? exif.lng : null,
+            shopPlace: '', shopLat: null, shopLng: null,
+            breweryPref: normalizePrefName(info.breweryPref || '') || '',
+            date,
+            isLimited: !!info.isLimited,
+            rating: 0,
+            aiNotes: info.aiNotes || '',
+            memo: needsCheck ? '一括インポート（銘柄は要確認）' : '一括インポート',
+            taste: info.taste && typeof info.taste === 'object'
+              ? { sweet: info.taste.sweet || 0, acidity: info.taste.acidity || 0, umami: info.taste.umami || 0, aroma: info.taste.aroma || 0, finish: info.taste.finish || 0 }
+              : { sweet: 0, acidity: 0, umami: 0, aroma: 0, finish: 0 },
+            photo: dataUrl,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            schemaVersion: SCHEMA_VERSION
+          });
+          added++;
+          if (needsCheck) uncertain++;
+          saveLogsToLocalStorage();
+        } catch (e) {
+          console.warn('[SAKElog bulk]', e);
+          skipped++;
+        }
+      }
+      bar.style.width = '100%';
+      renderLogList();
+      status.textContent = bulkImportCancelled
+        ? `中止しました。${added}件を登録済みです（重複スキップ ${skipped}件）。`
+        : `完了：${added}件を登録しました（重複スキップ ${skipped}件${uncertain ? `、うち${uncertain}件は銘柄要確認` : ''}）。一覧で見直して修正できます。`;
+      btn.disabled = false;
+      buzz(15);
     }
 
     // ===== 端末内OCR補助（キー不要・Tesseract.js） =====
