@@ -26,7 +26,7 @@ v1.15.0からv1.18.0までの修正は有意義で、前回の複数指摘はコ
 5. **P1 / #22:** レコード単位のsource（ai/manual等）は追加されたが、項目単位の由来・本人確認済み状態を表せない。OCR/一括インポート経路と既存レコード編集時の由来遷移もテスト不足。
 6. **P1 / #23:** CIは導入済みで成功。ただし現状のテストはjsdomとService Workerモック中心。E2E、障害注入、実機チェックリスト・実施記録が不足。
 7. **P1 / #13・#16:** コード上の改善はあるが、iPhoneホーム画面PWA／Safari、Android Chrome／インストールPWAの実機確認が未実施。
-8. **P2 / #17:** theme-color同期、dialog role、Escape/戻る操作などは改善。フォーカス移動・トラップ・復帰、背景操作抑止、div onclick等のキーボード操作は未確認・未完了。
+8. **P2 / #17:** theme-color同期、dialog role、Escape/戻る操作などは改善。フォーカス移動・トラップ・復帰、背景操作抑止、div onclick等のキーボード操作は未確認・未完了。また `docs/SPEC.md` が旧プロトタイプ構成（CDN/localStorage）を記述したままで、mainのIndexedDB/PWA/SW構成と乖離。
 9. **P2 / #24:** 単一HTMLの段階的分割は未着手。直ちに全面リライトせず、テスト追加後の長期保守課題として維持する。
 10. **#18:** Google Drive同期は利用者が将来機能として明示したため、未実装のままFutureとして維持する。現行実装済みと誤認させない。
 
@@ -122,6 +122,7 @@ v1.15.0からv1.18.0までの修正は有意義で、前回の複数指摘はコ
 - div onclick等をbutton/aに置き換えるか、role/tabindex/keyboard handlerを付ける。
 - VoiceOver/TalkBack/キーボードで検証。
 - GUIDEとREADMEの記述を実装と一致させる。
+- `docs/SPEC.md` は現行mainで旧プロトタイプ記述（Tailwind CDN、localStorage中心、PWA/IndexedDB未反映）が残り、実装構成と大きく乖離している。前回監査ブランチで更新案は作成されたが、mainには未反映。現行のIndexedDB、SW、同梱vendor、AI/OCR、外部通信、ローカル保存/将来Drive方針に合わせて更新する。
 
 ### F. #21 — 外部送信説明の文書不整合
 
