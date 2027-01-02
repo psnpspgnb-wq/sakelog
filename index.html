@@ -297,14 +297,14 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.15.1
+            SAKElog v1.16.0
           </p>
         </div>
       </div>
     </div>
 
     <!-- ヘッダー（案B「蔵の白」：白地・大きな明朝・墨の罫） -->
-    <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md app-pad px-6 pt-6 pb-3 transition-colors">
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-[#141311]/95 backdrop-blur-md app-pad px-6 pb-3 transition-colors" style="padding-top: calc(1.5rem + env(safe-area-inset-top))">
       <div class="flex items-start justify-between">
         <button onclick="showSplashScreen()" class="text-left group flex items-start gap-1.5" title="起動画面を表示">
           <!-- 案L1: エンブレムを左に置き、間隔6px・高さ40pxで文字ブロックの中央に合わせる（viewBoxを実描画範囲に切り抜き） -->
@@ -565,7 +565,7 @@
     </div>
 
     <!-- モーダル1: 新規記録 / 編集 -->
-    <div id="record-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-[2px] flex justify-center items-end sm:items-center">
+    <div id="record-modal" role="dialog" aria-modal="true" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-[2px] flex justify-center items-end sm:items-center">
       <div class="w-full max-w-[430px] max-h-[93dvh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
           <h2 id="record-modal-title" class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2.5">
@@ -856,7 +856,7 @@
     </div>
 
     <!-- モーダル2: 酒ログ詳細ビュー（写真はスクロールし、スリムな固定ヘッダー＋下部アクションだけ残る） -->
-    <div id="detail-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-[2px] flex justify-center items-end sm:items-center">
+    <div id="detail-modal" role="dialog" aria-modal="true" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-[2px] flex justify-center items-end sm:items-center">
       <div class="w-full max-w-[430px] max-h-[94dvh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <!-- スリム固定ヘッダー：銘柄と閉じる・好み度だけ常時表示 -->
         <div id="detail-header" class="shrink-0 h-[56px] px-3 bg-washi-bg dark:bg-sumi-bg border-b border-washi-border dark:border-sumi-border flex items-center gap-2 transition-shadow">
@@ -981,14 +981,14 @@
     <!-- ラベル写真の全画面拡大 -->
     <div id="photo-lightbox" class="fixed inset-0 z-[70] hidden bg-black/95 flex items-center justify-center" onclick="closePhotoLightbox()">
       <img id="lightbox-photo" src="" alt="酒ラベル（拡大）" class="max-w-full max-h-full object-contain" />
-      <button type="button" aria-label="拡大表示を閉じる" class="absolute top-4 right-4 w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center">
+      <button type="button" aria-label="拡大表示を閉じる" class="absolute right-4 w-12 h-12 rounded-full bg-white/15" style="top: calc(1rem + env(safe-area-inset-top)) text-white flex items-center justify-center">
         <i data-lucide="x" class="w-6 h-6"></i>
       </button>
       <p class="absolute bottom-5 left-0 right-0 text-center text-white/70 text-xs">タップで閉じる</p>
     </div>
 
     <!-- モーダル3: AI設定 ＆ 保存フォルダ選択 -->
-    <div id="settings-modal" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-[2px] flex justify-center items-end sm:items-center">
+    <div id="settings-modal" role="dialog" aria-modal="true" class="sheet-wrap fixed inset-0 z-50 hidden backdrop-blur-[2px] flex justify-center items-end sm:items-center">
       <div class="w-full max-w-[430px] max-h-[93dvh] bg-washi-bg dark:bg-sumi-bg border-t sm:border border-washi-border dark:border-sumi-border rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden sheet-panel shadow-2xl">
         <div class="px-6 py-4 bg-washi-card dark:bg-sumi-card border-b border-washi-border dark:border-sumi-border flex items-center justify-between shrink-0">
           <h2 class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink flex items-center gap-2">
@@ -1191,7 +1191,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.15.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.16.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1211,7 +1211,7 @@
     </div>
 
     <!-- 確認シート（誤操作防止） -->
-    <div id="confirm-sheet" class="sheet-wrap fixed inset-0 z-[90] hidden flex justify-center items-end">
+    <div id="confirm-sheet" role="dialog" aria-modal="true" class="sheet-wrap fixed inset-0 z-[90] hidden flex justify-center items-end">
       <div class="w-full max-w-[430px] bg-washi-bg dark:bg-sumi-bg border-t border-washi-border dark:border-sumi-border rounded-t-3xl p-6 safe-bottom sheet-panel">
         <p id="confirm-title" class="font-mincho text-lg font-bold text-washi-ink dark:text-sumi-ink"></p>
         <p id="confirm-message" class="text-sm text-washi-stone dark:text-sumi-stone leading-relaxed mt-2"></p>
@@ -1492,6 +1492,8 @@
     let confirmCallback = null;
     // v1.8.1: シート開閉「障子の引き戸」
     const sheetCloseTimers = {};
+    const sheetStack = [];
+    let suppressPopState = false;
     function showSheet(id) {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1499,10 +1501,20 @@
       el.classList.remove('hidden');
       void el.offsetWidth;
       el.classList.add('sheet-open');
+      if (!sheetStack.includes(id)) {
+        sheetStack.push(id);
+        try { history.pushState({ sakelogSheet: id }, ''); } catch (e) {}
+      }
     }
     function hideSheet(id) {
       const el = document.getElementById(id);
       if (!el) return;
+      const idx = sheetStack.indexOf(id);
+      if (idx !== -1) sheetStack.splice(idx, 1);
+      if (!suppressPopState && history.state && history.state.sakelogSheet === id) {
+        suppressPopState = true;
+        try { history.back(); } catch (e) { suppressPopState = false; }
+      }
       el.classList.remove('sheet-open');
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (reduced) { el.classList.add('hidden'); updateBodyScrollLock(); return; }
@@ -1513,6 +1525,34 @@
         updateBodyScrollLock();
       }, 460);
     }
+    window.addEventListener('popstate', () => {
+      if (suppressPopState) { suppressPopState = false; return; }
+      const top = sheetStack[sheetStack.length - 1];
+      if (!top) return;
+      if (top === 'record-modal' && typeof isRecordDirty === 'function' && isRecordDirty()) {
+        try { history.pushState({ sakelogSheet: top }, ''); } catch (e) {}
+        requestCloseRecordModal();
+        return;
+      }
+      suppressPopState = true;
+      if (top === 'confirm-sheet') hideConfirmSheet();
+      else if (top === 'record-modal') closeRecordModal();
+      else if (top === 'detail-modal') closeDetailModal();
+      else if (top === 'settings-modal') closeSettingsModal();
+      else hideSheet(top);
+      suppressPopState = false;
+      updateBodyScrollLock();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const top = sheetStack[sheetStack.length - 1];
+      if (!top) return;
+      if (top === 'confirm-sheet') hideConfirmSheet();
+      else if (top === 'record-modal') requestCloseRecordModal();
+      else if (top === 'detail-modal') closeDetailModal();
+      else if (top === 'settings-modal') closeSettingsModal();
+      else hideSheet(top);
+    });
     function showConfirmSheet({ title, message, confirmLabel, onConfirm }) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-message').textContent = message;
