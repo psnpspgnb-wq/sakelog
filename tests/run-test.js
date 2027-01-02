@@ -116,6 +116,12 @@ function check(name, cond, extra='') { results.push(`${cond ? 'PASS' : 'FAIL'}: 
   check('failed import returns persistence failure', failedImportResult.ok === false && failedImportResult.reason === 'persistence-failed', JSON.stringify(failedImportResult));
   check('failed import rolls back in-memory records', JSON.stringify(window.eval('sakeLogs')) === beforeFailedImport);
 
+  // IndexedDB failure with a successful localStorage fallback is reported distinctly.
+  window.idbPutAllRecords = async () => { throw new Error('injected IndexedDB unavailable'); };
+  const fallbackImportResult = await window.importBackupJson({ target: { files: [fakeFile], value: '' } });
+  window.idbPutAllRecords = originalIdbPutAllRecords;
+  check('fallback import reports fallback persistence', fallbackImportResult.ok === true && fallbackImportResult.fallback === true, JSON.stringify(fallbackImportResult));
+
   // AI no-key guidance (no network)
   window.openRecordModal();
   await window.runAiLabelAnalysis();
