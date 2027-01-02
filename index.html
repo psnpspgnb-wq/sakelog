@@ -297,7 +297,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.17.0
+            SAKElog v1.18.0
           </p>
         </div>
       </div>
@@ -961,27 +961,28 @@
                 <span>SAKETIMEで検索</span>
               </a>
             </div>
+
+            <div class="pt-6 pb-2 flex items-center justify-center gap-8" style="padding-bottom: calc(0.5rem + env(safe-area-inset-bottom))">
+              <button onclick="editCurrentDetailRecord()" class="h-11 px-3 text-washi-stone dark:text-sumi-stone text-sm flex items-center gap-1.5">
+                <i data-lucide="edit-3" class="w-4 h-4"></i>
+                <span>この記録を編集</span>
+              </button>
+              <button onclick="requestDeleteCurrentDetailRecord()" class="h-11 px-3 text-washi-stone dark:text-sumi-stone text-sm flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>削除</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- 下部アクション：親指ゾーンに固定（編集が主役、削除は確認＋取り消し付き） -->
-        <div class="shrink-0 px-5 pt-3 bg-white dark:bg-[#141311] border-t border-washi-border dark:border-sumi-border flex items-center gap-3" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))">
-          <button onclick="requestDeleteCurrentDetailRecord()" class="h-14 px-4 text-washi-stone dark:text-sumi-stone text-sm font-bold flex items-center justify-center gap-1.5">
-            <i data-lucide="trash-2" class="w-4 h-4"></i>
-            <span>削除</span>
-          </button>
-          <button onclick="editCurrentDetailRecord()" class="flex-1 h-14 rounded-full bg-kin-deep dark:bg-kin-bright text-white dark:text-sumi-bg text-[15px] font-bold flex items-center justify-center gap-2">
-            <i data-lucide="edit-3" class="w-4 h-4"></i>
-            <span>この記録を編集</span>
-          </button>
-        </div>
+
       </div>
     </div>
 
     <!-- ラベル写真の全画面拡大 -->
     <div id="photo-lightbox" class="fixed inset-0 z-[70] hidden bg-black/95 flex items-center justify-center" onclick="closePhotoLightbox()">
       <img id="lightbox-photo" src="" alt="酒ラベル（拡大）" class="max-w-full max-h-full object-contain" />
-      <button type="button" aria-label="拡大表示を閉じる" class="absolute right-4 w-12 h-12 rounded-full bg-white/15" style="top: calc(1rem + env(safe-area-inset-top)) text-white flex items-center justify-center">
+      <button type="button" aria-label="拡大表示を閉じる" class="absolute right-4 w-12 h-12 rounded-full bg-white/15 text-white flex items-center justify-center" style="top: calc(1rem + env(safe-area-inset-top))">
         <i data-lucide="x" class="w-6 h-6"></i>
       </button>
       <p class="absolute bottom-5 left-0 right-0 text-center text-white/70 text-xs">タップで閉じる</p>
@@ -1191,7 +1192,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.17.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.18.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
