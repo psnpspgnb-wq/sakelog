@@ -93,12 +93,34 @@ function check(name, cond, extra='') { results.push(`${cond ? 'PASS' : 'FAIL'}: 
   const before = logs.length;
   // simulate import logic via file input is hard; call normalize+merge path by dispatching importBackupJson with a fake event
   const fakeFile = new window.File([payload], 'backup.json', { type: 'application/json' });
-  await new Promise((resolve) => {
-    window.importBackupJson({ target: { files: [fakeFile], value: '' } });
-    setTimeout(resolve, 400);
-  });
+  const importResult = await window.importBackupJson({ target: { files: [fakeFile], value: '' } });
   const afterLogs = window.eval('sakeLogs');
   check('import merge keeps count (no dup, no wipe)', afterLogs.length === before, `before=${before} after=${afterLogs.length}`);
+  check('import resolves after persistence completes', importResult.ok === true && importResult.total === before, JSON.stringify(importResult));
+
+  // Import persistence failure must not report success or leave the in-memory list merged.
+  const beforeFailedImport = JSON.stringify(window.eval('sakeLogs'));
+  const originalIdbPutAllRecords = window.idbPutAllRecords;
+  const originalSetItem = window.Storage.prototype.setItem;
+  window.idbPutAllRecords = async () => { throw new Error('injected IndexedDB failure'); };
+  window.Storage.prototype.setItem = function () { throw new Error('injected localStorage quota failure'); };
+  const failedPayload = JSON.stringify({
+    app: 'SAKElog',
+    schemaVersion: 4,
+    records: [{ id: 'import-failure-record', brand: '保存失敗テスト酒', date: '2026-12-17' }]
+  });
+  const failedFile = new window.File([failedPayload], 'failure.json', { type: 'application/json' });
+  const failedImportResult = await window.importBackupJson({ target: { files: [failedFile], value: '' } });
+  window.Storage.prototype.setItem = originalSetItem;
+  window.idbPutAllRecords = originalIdbPutAllRecords;
+  check('failed import returns persistence failure', failedImportResult.ok === false && failedImportResult.reason === 'persistence-failed', JSON.stringify(failedImportResult));
+  check('failed import rolls back in-memory records', JSON.stringify(window.eval('sakeLogs')) === beforeFailedImport);
+
+  // IndexedDB failure with a successful localStorage fallback is reported distinctly.
+  window.idbPutAllRecords = async () => { throw new Error('injected IndexedDB unavailable'); };
+  const fallbackImportResult = await window.importBackupJson({ target: { files: [fakeFile], value: '' } });
+  window.idbPutAllRecords = originalIdbPutAllRecords;
+  check('fallback import reports fallback persistence', fallbackImportResult.ok === true && fallbackImportResult.fallback === true, JSON.stringify(fallbackImportResult));
 
   // AI no-key guidance (no network)
   window.openRecordModal();

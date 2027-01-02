@@ -65,11 +65,14 @@
 ---
 
 ## 4. 現在の技術構成・プロトタイプ状況
-* **形態**：単一HTMLファイル（`index.html`）ベースのWebプロトタイプ。
-  * スタイリング：Tailwind CSS（CDN）＋ カスタムCSS
-  * アイコン：Lucide Icons（CDN）＋ 自作SVG（スプラッシュアイコン・ラベル見本等）
-  * 状態・データ保持：ブラウザの `localStorage`（初期サンプルデータあり）
-  * カメラ：WebRTC（`navigator.mediaDevices.getUserMedia`）によるライブカメラファインダー ＋ `<input type="file" accept="image/*" capture="environment">` へのフォールバック。
+* **形態**：`index.html`を中心とするPWA。UIとアプリロジックは現状単一HTMLに集約されている。
+  * スタイリング：リポジトリ同梱のTailwindビルド済みCSSとカスタムCSS（CDN依存を避ける構成）。
+  * アイコン：同梱Lucideと自作SVG（スプラッシュアイコン・ラベル見本等）。
+  * データ保持：IndexedDBを主保存先として使用。旧版移行・障害時のlocalStorage退避を備える。設定等の小さな値はlocalStorage。
+  * PWA：`manifest.webmanifest`と`sw.js`によるインストール・オフライン起動・静的アセットキャッシュ。
+  * カメラ：WebRTC（`navigator.mediaDevices.getUserMedia`）によるライブカメラファインダーと、画像ファイル選択へのフォールバック。
+  * AI/OCR：Gemini API（利用者のAPIキー）による任意のクラウド解析と、端末内OCRを分離。Gemini解析時はラベル画像をGoogleへ送信する。
+  * 位置情報：現在地検索時にGPS座標をOpenStreetMap系サービスへ送信する。保存先が端末内であることと、機能実行時の外部送信を区別する。
 
 ---
 
