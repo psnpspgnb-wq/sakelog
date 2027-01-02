@@ -297,7 +297,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.14.0
+            SAKElog v1.14.1
           </p>
         </div>
       </div>
@@ -1104,13 +1104,13 @@
             </h3>
 
             <div class="space-y-3">
-              <div onclick="selectStorageMode('folder')" class="p-4 rounded-2xl border cursor-pointer transition storage-option" data-mode="folder">
+              <div id="folder-storage-card" onclick="selectStorageMode('folder')" class="p-4 rounded-2xl border cursor-pointer transition storage-option" data-mode="folder">
                 <div class="flex items-start justify-between gap-2">
                   <div class="flex items-start gap-3">
                     <i data-lucide="folder-open" class="w-5 h-5 text-ai dark:text-kin-bright mt-0.5 shrink-0"></i>
                     <div>
-                      <p class="text-sm font-bold text-washi-ink dark:text-sumi-ink">指定フォルダへ自動保存</p>
-                      <p class="text-xs text-washi-stone dark:text-sumi-stone mt-0.5">
+                      <p id="folder-storage-title" class="text-sm font-bold text-washi-ink dark:text-sumi-ink">指定フォルダへ自動保存</p>
+                      <p id="folder-storage-desc" class="text-xs text-washi-stone dark:text-sumi-stone mt-0.5">
                         対応ブラウザ（PC/Android Chrome等）では指定フォルダへ自動保存。iPhoneでは下の「書き出し」からiCloud Drive等へ保存
                       </p>
                     </div>
@@ -1118,7 +1118,7 @@
                   <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center radio-dot shrink-0 mt-0.5"></div>
                 </div>
 
-                <div class="mt-3 pt-3 border-t border-washi-border dark:border-sumi-border space-y-2.5" onclick="event.stopPropagation()">
+                <div id="folder-picker-area" class="mt-3 pt-3 border-t border-washi-border dark:border-sumi-border space-y-2.5" onclick="event.stopPropagation()">
                   <div class="flex items-center justify-between bg-washi-bg dark:bg-sumi-bg px-3 py-2.5 rounded-xl border border-washi-border dark:border-sumi-border">
                     <div class="flex items-center gap-2 min-w-0">
                       <i data-lucide="folder" class="w-4 h-4 text-kin shrink-0"></i>
@@ -1166,9 +1166,12 @@
               <label class="h-12 px-3 rounded-xl bg-washi-card dark:bg-sumi-card border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-ink dark:text-sumi-ink flex items-center justify-center gap-1.5 cursor-pointer">
                 <i data-lucide="folder-input" class="w-4 h-4 text-ai dark:text-kin-bright"></i>
                 <span>データ読み込み</span>
-                <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+                <input type="file" accept="application/json,.json" class="hidden" onchange="importBackupJson(event)" />
               </label>
             </div>
+            <p class="text-xs text-washi-stone dark:text-sumi-stone leading-relaxed mt-2">
+              iPhoneでは「バックアップ書き出し」→共有シートの「ファイルに保存」でiCloud Drive等へ保存できます。「データ読み込み」では保存したJSONファイルを選びます。
+            </p>
           </div>
 
           <!-- 3. ホーム画面追加・保存容量 -->
@@ -1188,7 +1191,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.14.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.14.1｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -4374,6 +4377,10 @@ ${jsonShape}`;
     }
 
     function selectStorageMode(mode) {
+      if (mode === 'folder' && !('showDirectoryPicker' in window)) {
+        showToast('この端末はフォルダ自動保存に未対応です。「バックアップ書き出し」からiCloud Drive等へ保存できます');
+        return;
+      }
       appSettings.storageMode = mode;
       saveSettingsToStorage();
       updateSettingsUI();
@@ -4396,6 +4403,17 @@ ${jsonShape}`;
     }
 
     function updateSettingsUI() {
+      // iPhone等フォルダ指定が使えない環境では、押せないボタンを出さず共有シート経路を案内する（v1.14.1）
+      if (!('showDirectoryPicker' in window)) {
+        const area = document.getElementById('folder-picker-area');
+        if (area) area.classList.add('hidden');
+        const title = document.getElementById('folder-storage-title');
+        if (title) title.textContent = 'iCloud Drive等へ書き出し保存';
+        const desc = document.getElementById('folder-storage-desc');
+        if (desc) desc.textContent = 'この端末はフォルダ自動保存に未対応です。下の「バックアップ書き出し」→共有シートの「ファイルに保存」で保存先を選べます';
+        const card = document.getElementById('folder-storage-card');
+        if (card) card.classList.remove('cursor-pointer');
+      }
       updateThemeModeUI();
       const hasKey = !!(appSettings.customApiKey && appSettings.customApiKey.trim().length > 10);
       const aiDot = document.getElementById('header-ai-dot');
