@@ -297,7 +297,7 @@
             タップして酒録を開く
           </p>
           <p class="font-mincho text-[11px] tracking-[0.18em] text-[#6E6A63]">
-            SAKElog v1.16.0
+            SAKElog v1.17.0
           </p>
         </div>
       </div>
@@ -1191,7 +1191,7 @@
             <button type="button" id="delete-samples-btn" onclick="deleteSampleRecords()" class="hidden w-full h-12 rounded-xl border border-washi-border dark:border-sumi-border text-sm font-bold text-washi-stone dark:text-sumi-stone">
               サンプル記録（花泉・ロ万）を削除する
             </button>
-            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.16.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
+            <p class="text-[13px] text-washi-stone dark:text-sumi-stone leading-relaxed">SAKElog v1.17.0｜記録と写真はこの端末内に保存されます。機種変更・ブラウザのデータ削除に備え、ときどきバックアップ書き出しをおすすめします。</p>
           </div>
         </div>
 
@@ -1708,7 +1708,7 @@
     }
     function getRecordTaste(item) {
       const stored = normalizeTaste(item && item.taste);
-      if (stored) return { taste: fillTaste(stored), source: '記録した味わい' };
+      if (stored) return { taste: fillTaste(stored), source: item.source === 'ai' ? 'AI推定（本人確認前）' : '記録した味わい' };
       const est = estimateTasteFromText(`${item.aiNotes || ''} ${item.memo || ''}`);
       if (est) return { taste: est, source: 'コメントからの推定' };
       return null;
@@ -1818,6 +1818,7 @@
         photo: (typeof r.photo === 'string' && r.photo.length < 3000000 && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$/.test(r.photo)) ? r.photo : '',
         createdAt: r.createdAt || now,
         updatedAt: r.updatedAt || r.createdAt || now,
+        source: ['ai', 'ocr', 'manual', 'import', 'bulk'].includes(r.source) ? r.source : 'manual',
         schemaVersion: SCHEMA_VERSION
       };
     }
@@ -3107,7 +3108,9 @@ ${jsonShape}`;
       }
     }
 
+    let currentRecordSource = 'manual';
     function applyAiResultToForm(data) {
+      currentRecordSource = 'ai';
       const s = (v) => typeof v === 'string' ? v.trim() : '';
       if (s(data.brand)) document.getElementById('input-brand').value = s(data.brand);
       if (s(data.kana)) document.getElementById('input-kana').value = s(data.kana);
@@ -4060,6 +4063,7 @@ ${jsonShape}`;
       });
     }
     function openRecordModal(editItem = null) {
+      currentRecordSource = editItem ? (editItem.source || 'manual') : 'manual';
       showSheet('record-modal');
       updateBodyScrollLock();
 
@@ -4265,6 +4269,7 @@ ${jsonShape}`;
         aiNotes: document.getElementById('input-ai-notes').value.trim(),
         memo: document.getElementById('input-memo').value.trim(),
         taste: readTasteFromForm(),
+        source: currentRecordSource,
         photo: photoToSave,
         createdAt: existing ? (existing.createdAt || nowIso) : nowIso,
         updatedAt: nowIso,
