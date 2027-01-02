@@ -1,5 +1,5 @@
 // SAKElog Service Worker — app shell precache + runtime cache for CDN assets
-const CACHE_VERSION = 'sakelog-v45';
+const CACHE_VERSION = 'sakelog-v46';
 const OCR_CACHE = 'sakelog-ocr-assets-v1';
 const APP_SHELL = [
   './',
@@ -81,7 +81,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION && k !== OCR_CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_VERSION && k !== OCR_CACHE && k !== 'sakelog-fonts-v1').map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -92,10 +92,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   // Never cache AI API or share endpoints
-  if (url.hostname === 'generativelanguage.googleapis.com' || url.hostname === 'line.me') return;
+  if (['generativelanguage.googleapis.com', 'line.me', 'nominatim.openstreetmap.org', 'overpass-api.de'].includes(url.hostname)) return;
 
   // OCR assets (Tesseract.js): cache-first in a cache kept across app updates, so OCR works offline after first use
-  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('tesseract')) {
+  if (url.hostname === 'cdn.jsdelivr.net' && /tesseract|paddleocr|onnxruntime/.test(url.pathname)) {
     event.respondWith(
       caches.open(OCR_CACHE).then(async (cache) => {
         const cached = await cache.match(request);
